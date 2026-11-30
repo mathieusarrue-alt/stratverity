@@ -1,5 +1,56 @@
 # Frontend — reprise publique et qualification locale
 
+## 30 novembre — messages Health qualifiés, pas d'activation publique
+
+Bloc du 25 novembre terminé après l'interruption quota : `npm test` rejoué
+le 30 novembre, **110/110 tests**, types DOM/Worker et build réussis. Relecture
+indépendante favorable ; trois tests ciblés également rejoués par le relecteur.
+Liste fermée de messages FR/EN, repli anglais réel pour dix autres langues ;
+aucun diagnostic brut serveur/navigateur ni ancien score affiché après échec.
+
+Recette `HEALTH_FRIENDLY_BROWSER_20261130T2104Z` EXIT0/PASS : 503 technique réel,
+puis vrai succès persisté perdu côté transport, puis cache identique. Deux scans,
+un grant, une ligne SUCCEEDED, génération/attempts=2, 24 empreintes stables,
+aucune erreur navigateur, deux processus serveurs arrêtés normalement (exit0).
+Trois PNG masqués réellement ouverts par le principal : message compréhensible
+aux deux échecs, puis score technique100 (pas une performance de stratégie).
+Preuve publique : `evidence/health_friendly_browser_20261130.json` ; logs privés
+et liens synthétiques exclus de Git. Aucun provider réel, ordre ou paiement.
+
+Lot `20261130T0730Z` conservé comme échec : le nom de dossier n'est PAS l'heure
+d'exécution (exécuté vers21UTC). Blocage observé dans `Response.json()` après503 ;
+Chrome de cette seule fixture fermé explicitement, serveurs nettoyés exit0.
+Pas de conclusion de défaut moteur. Pilote corrigé après revue : POST1 est lu
+par `route.fetch()` puis relayé inchangé par `route.fulfill(response=result)` ;
+statut/corps réel exact toujours vérifiés. POST2 fetch+abort et POST3 cache
+inchangés, helper nouveau ajouté aux empreintes ; ancien helper26a30b5 intact.
+Référence : https://playwright.dev/python/docs/api/class-route#route-fulfill
+Décision ADAPTER le pilote existant, sans dépendance, licence/code externe repris,
+coût ni fournisseur nouveau. Le lot25nov0520 interrompu n'est pas une réussite.
+
+Ce bloc ne modifie ni calcul, API, prix/CTA, contrat, limites de reprise, flags,
+base réelle, production ou fichiers historiques. L'activation du lifecycle reste
+séparée, avec choix opérateur et migration explicite. Prochaine porte relue :
+valider le JSON de succès avant affichage (le typage TypeScript seul ne suffit
+pas). Le rapprochement CTA49€/lien19€ reste séparé, sans tarif inventé.
+
+## 25 novembre — plan messages d'erreur compréhensibles, contrat moteur inchangé
+
+ADAPTER la présentation existante, sans nouvelle dépendance. Plan relu avant
+code : statuts HTTP traduits par une liste fermée de clés, aucune erreur brute
+du navigateur ou `detail.message` du serveur affichée. Échecs réseau/serveur :
+« La demande n’a pas pu aboutir. Aucun nouveau score n’est disponible. » Les
+statuts de vérification, demande invalide, traitement occupé et limites restent
+distincts ; aucune promesse de reprise illimitée ou d'absence de scan effectué.
+Nouvelles clés FR/EN, fallback anglais existant pour les autres locales à tester.
+
+Le score précédent reste effacé avant requête ; aucune formule, prix, contrat,
+facturation, API ou politique de reprise modifiée. Tests du helper inclus dans
+la commande standard npm test. Le pilote HTTPS ne change que son attente de
+texte client ; exigences 503→200perdu→200cache, SQL, cookies et compteurs stricts
+inchangés. Anciennes captures0521/0510 sont historiques. Qualification à terminer,
+aucun succès futur anticipé et aucune activation de production.
+
 ## 25 novembre — recette HTTPS cookies et reprise Health CLOSE/PASS
 
 Pilote tests/health-lifecycle-browser.py, helpershistoriques26a30b5inchangés,

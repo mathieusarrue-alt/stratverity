@@ -5,6 +5,7 @@ import type { CSSProperties, FormEvent } from "react";
 import Link from "next/link";
 import { useI18n } from "../i18n/I18nProvider";
 import styles from "./health-check.module.css";
+import { mapHealthFailureKey } from "./health-failure";
 
 const FREE_ELIGIBILITY_ENABLED =
   process.env.NEXT_PUBLIC_FREE_ELIGIBILITY_ENABLED === "true";
@@ -179,8 +180,8 @@ export default function HealthCheckPage() {
     if (FREE_ELIGIBILITY_ENABLED && !emailVerified) {
       try {
         await requestEmailVerification();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t("health.unknownError"));
+      } catch {
+        setError(t(mapHealthFailureKey(null)));
         setState("error");
       }
       return;
@@ -193,17 +194,15 @@ export default function HealthCheckPage() {
         body: JSON.stringify({ code, language }),
       });
       if (!resp.ok) {
-        if (resp.status === 403) throw new Error(t("health.notEligible"));
-        const body = await resp.json().catch(() => ({}));
-        throw new Error(
-          (body as { detail?: { message?: string } }).detail?.message ?? `HTTP ${resp.status}`,
-        );
+        setError(t(mapHealthFailureKey(resp.status)));
+        setState("error");
+        return;
       }
       const data: HealthCheckResponse = await resp.json();
       setResult(data);
       setState("done");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("health.unknownError"));
+    } catch {
+      setError(t(mapHealthFailureKey(null)));
       setState("error");
     }
   };

@@ -152,7 +152,8 @@ def run(args):
     old = helpers()
     output = args.output; output.mkdir(parents=True, exist_ok=False)
     front_paths = ['tests/health-lifecycle-browser.py', 'tests/health-unavailable-browser.py',
-        'app/health-check/page.tsx', 'app/api/health-check/route.ts', 'app/api/eligibility/proxy.ts',
+        'app/health-check/page.tsx', 'app/health-check/health-failure.ts',
+        'app/api/health-check/route.ts', 'app/api/eligibility/proxy.ts',
         'app/api/eligibility/session/route.ts', 'app/api/eligibility/email/request/route.ts',
         'app/api/eligibility/email/confirm/route.ts', 'app/i18n/messages.ts', 'vite.config.ts', 'worker/index.ts']
     back_paths = ['audit_app/health_check/__init__.py', 'audit_app/health_check/attempts.py',
@@ -235,7 +236,7 @@ def run(args):
                     context = browser.new_context(locale='en-US', reduced_motion='reduce',
                         viewport={'width':1320,'height':1100}, ignore_https_errors=True)
                     browser_resources.callback(context.close)
-                    dispatches = []; lost_response = []; normal_responses = []; page_errors = []
+                    dispatches = []; lost_response = []; first_failure = []; page_errors = []
                     def allowed(url, websocket=False):
                         parsed = urlsplit(url)
                         return parsed.netloc == urlsplit(site).netloc and parsed.scheme == ('wss' if websocket else 'https')
@@ -244,6 +245,16 @@ def run(args):
                             blocked.append(urlsplit(route.request.url).hostname); route.abort(); return
                         if urlsplit(route.request.url).path == '/api/health-check' and route.request.method == 'POST':
                             dispatches.append(hashlib.sha256(route.request.post_data_buffer or b'').hexdigest())
+                            if len(dispatches) == 1:
+                                # Read the real proxy response here: a UI that deliberately
+                                # ignores non-OK bodies need not expose one through Chrome CDP.
+                                result = route.fetch(max_redirects=0, max_retries=0, timeout=30000)
+                                body = result.body()
+                                assert result.status == 503
+                                assert json.loads(body) == {'detail':{'code':'HEALTH_CHECK_UNAVAILABLE'}}
+                                first_failure.append(hashlib.sha256(body).hexdigest())
+                                route.fulfill(response=result)
+                                return
                             if len(dispatches) == 2:
                                 result = route.fetch(max_redirects=0, max_retries=0)
                                 body = result.body()
@@ -257,7 +268,8 @@ def run(args):
                         route.continue_()
                     context.route('**/*', guard)
                     context.route_web_socket('**/*', lambda route: route.connect_to_server() if allowed(route.url, True) else route.close())
-                    page = context.new_page(); page.on('pageerror', lambda error: page_errors.append(type(error).__name__))
+                    page = context.new_page(); page.set_default_timeout(30000)
+                    page.on('pageerror', lambda error: page_errors.append(type(error).__name__))
                     def observed(result):
                         if urlsplit(result.url).path == '/api/health-check':
                             health_statuses.append(result.status)
@@ -285,8 +297,8 @@ def run(args):
                     proof['stage'] = 'FAILED_SCAN'
                     with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as failed:
                         submit.click()
-                    assert failed.value.status == 503 and failed.value.json() == {'detail':{'code':'HEALTH_CHECK_UNAVAILABLE'}}
-                    expect(page.get_by_role('alert')).to_have_text('HTTP 503')
+                    assert failed.value.status == 503 and len(first_failure) == 1
+                    expect(page.get_by_role('alert')).to_have_text('The request could not be completed. No new score is available.')
                     expect(page.get_by_role('img', name='Score 100/100', exact=True)).to_have_count(0)
                     page.screenshot(path=str(output/'technical-failure.png'), full_page=True, mask=[page.locator('textarea')])
                     inspected.append(command('inspect'))
@@ -317,6 +329,7 @@ def run(args):
                     assert final['attempts'][0]['attempts'] == final['attempts'][0]['generation'] == 2
                     assert len(dispatches) == 3 and len(set(dispatches)) == 1 and health_statuses == [503, 200] and not page_errors
                     proof.update(pass_=True, stage='COMPLETE', health_browser_statuses=health_statuses, dispatches=3,
+                        real_failure_response_sha256=first_failure[0],
                         identical_request_hashes=True, real_lost_response_sha256=lost_response[0],
                         cached_response_sha256=hashlib.sha256(cached_body).hexdigest(), inspections=inspected,
                         session_cookie_secure_httponly=True, email_cookie_secure_httponly=True,
