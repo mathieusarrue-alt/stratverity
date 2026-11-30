@@ -1,5 +1,71 @@
 # Frontend — reprise publique et qualification locale
 
+## 30 novembre — réponses Health validées avant rendu, CLOSE/PASS local
+
+Décodeur `app/health-check/health-response.ts` relié à la page AVANT setResult.
+Pas de coercition, score réparé ou recalculé : contrat existant validé, sinon
+erreur fermée sans score/partage/téléchargement. Entiers de compteurs limités
+aux safeintegers JS (plus strict que Python arbitraire) ; JSON fini, Unicode
+bien formé, pas getters/cycles/direct-values nonJSON. Scope reste objet JSON
+libre, aucune sélection de stratégie ou règle métier ajoutée.
+
+`npm test` principal : **116/116**, types DOM/Worker et build PASS. Six groupes
+de tests neufs : réponses backend réellement capturées pour quatre langages,
+101 valeurs de verdict, 404 mauvaises associations refusées, mutations de types,
+bornes, structure et nonmutation. Générateur `tests/health-response-fixtures.py`,
+fixture publique synthétique `tests/fixtures/health-response-contract.json`, sept
+empreintes backend stables. Aucun code client exécuté ni nouveau score inventé.
+Premier lancement du générateur échoué sur un chemin .py au lieu du package ;
+chemin corrigé avant toute capture. Regex d'un test UI corrigée pour le vrai
+garde de rendu ; ni produit ni assertion fonctionnelle affaiblis.
+
+Recettes Chrome HTTPS locales sur 25 fichiers épinglés, toutes deux EXIT0/PASS :
+- `HEALTH_INVALID_SUCCESS_BROWSER_20261130T2108Z` : vrai503, vrai200SUCCEEDED
+  altéré EXPLICITEMENT dans le transport (`warnings:null`), aucun score ni
+  partage/téléchargement, puis vrai200cache. Hash original=cache31a37710…f20cb,
+  hash injecté934d8fd5…42e51a différent. Deux PNG réellement ouverts principal.
+- `HEALTH_DECODER_LIFECYCLE_BROWSER_20261130T2110Z` : scénario défaut inchangé,
+  vrai200 persisté puis transport interrompu, reprise cache exacte. Pas injection
+  de JSON dans ce mode. Contrôle de non-régression sur nouvelle version.
+Dans les deux cas, deux scans/1grant/1rowSUCCEEDED/génération2, empreintes stables,
+zéro erreur navigateur, deux serveurs exit0, aucun provider réel ni production.
+Preuves publiques health_{invalid_success,decoder_lifecycle}_browser_20261130.json
+et health_response_principal_20261130.xml. Les noms d'archives sont des identifiants,
+pas une horloge d'exécution certifiée. Logs privés et PNG hors Git.
+
+Limites inchangées : pas de borne mémoire HTTP revendiquée, aucune validation
+statistique ou certitude de rentabilité déduite, tarifs/API/backend/flags/stockage
+réel intacts. Revue indépendante séparée avant publication. Le rapprochement
+CTA49€/lien19€ et les portes opérateur/production restent à traiter séparément.
+
+## 30 novembre — plan garde runtime des réponses Health, avant code
+
+ADAPTER les gardes TypeScript locales déjà utilisées dans private-audit-flow,
+sans modifier ce module. Le serveur `health_check/attempts.py::_result` et
+`health_check/__init__.py::_verdict` restent l'autorité du contrat : cinq champs
+exacts, score entier0..100, verdict cohérent aux seuils90/70/50/30, cinq warnings
+texte maximum, CTA texte, details avec malware/static_checks requis et clés
+optionnelles existantes typées. Aucune coercition, score de secours, rescore,
+nouveau tarif, réglage, politique de reprise ou API. Rejet avant setResult,
+message fermé existant ; pas de partage/téléchargement d'un résultat invalide.
+
+Pré-scan : gardes locales app/configure/private-audit-flow.ts et bridge.ts,
+contrat Python existant relu. GitHub `gh search repos` runtime validation API
+response : aucun résultat pour la requête ciblée. Doctor30nov : X sans CLI et
+Reddit sans backend ; pas d'accès inventé ni installation/login. Documentation
+TypeScript Everyday Types/type assertions (aussi lue via Jina) et Number.isInteger
+MDN consultées. Zod/nouvelle dépendance rejeté pour ce petit contrat fermé :
+réemploi plus simple à maintenir, aucun code externe/copyleft repris, aucun
+coût réseau/fournisseur, validation alignée au backend. Pas de promesse de borne
+mémoire du body : le proxy historique le charge encore entièrement.
+
+Plan relu indépendamment : tests mutations et exemples réels des quatre langages
+scannés statiquement (jamais exécutés), oracle Python existant, nonmutation,
+intégration à npm test, puis recette navigateur HTTP200 invalide et récupération
+valide sans ancien score/partage. Gardes schéma et calcul du moteur inchangés.
+https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isInteger
+
 ## 30 novembre — messages Health qualifiés, pas d'activation publique
 
 Bloc du 25 novembre terminé après l'interruption quota : `npm test` rejoué

@@ -6,19 +6,14 @@ import Link from "next/link";
 import { useI18n } from "../i18n/I18nProvider";
 import styles from "./health-check.module.css";
 import { mapHealthFailureKey } from "./health-failure";
+import { parseHealthCheckResponse } from "./health-response";
+import type { HealthCheckResponse } from "./health-response";
 
 const FREE_ELIGIBILITY_ENABLED =
   process.env.NEXT_PUBLIC_FREE_ELIGIBILITY_ENABLED === "true";
 
 type Language = "pinescript" | "python" | "mql4" | "mql5";
 type ScanState = "idle" | "scanning" | "done" | "error";
-type HealthCheckResponse = {
-  score: number;
-  verdict: string;
-  warnings: string[];
-  details: Record<string, unknown>;
-  cta: string;
-};
 
 const LANGUAGE_LABELS: Record<Language, string> = {
   pinescript: "Pine Script (.pine)",
@@ -198,7 +193,7 @@ export default function HealthCheckPage() {
         setState("error");
         return;
       }
-      const data: HealthCheckResponse = await resp.json();
+      const data = parseHealthCheckResponse(await resp.json());
       setResult(data);
       setState("done");
     } catch {

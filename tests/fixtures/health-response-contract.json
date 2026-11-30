@@ -1,0 +1,531 @@
+{
+  "schema": "health-response-contract@1",
+  "fixture_only": true,
+  "submitted_code_executed": false,
+  "backend_pins": {
+    "audit_app/health_check/__init__.py": "6af4f09e7383b80a16f2fb4146434bcdfca200e3305cbd67f40e2c305306b7c0",
+    "audit_app/health_check/attempts.py": "18c1db80ae54e8d1433b0e83344432fec6a1b11675fd3a9e806e7aca1c6d38d5",
+    "audit_app/malware_scanner/__init__.py": "b2e882a1fba2150f94b132678aab09f438970df02962ae4f9504ed7c67f6908e",
+    "audit_app/pine_static/__init__.py": "9a7c4c58ba1d1ff31d5668d5563f3c8a57302e154ed566f79247d5f4707d9dc8",
+    "audit_app/pine_static/scanner.py": "b9c3e3a610097d4ab7dfd0050f9356d3671331b869e09190a65dc4ae1c04e193",
+    "audit_app/mql_static/__init__.py": "7a2109354fdf0cef9b1296a2a59012078957f45d3664b08b25d72a9787f6e1ad",
+    "audit_app/scope_detection/__init__.py": "ad75eb17cdc8667ccb77f331c48856d7c28a103e1c0bdc08aece20a037fcdd31"
+  },
+  "cases": [
+    {
+      "language": "python",
+      "source_sha256": "7acc5bd0c847da91b056ac914c717e49b6f4cf630f72ecb18c7279caffde50d1",
+      "result": {
+        "score": 100,
+        "verdict": "Excellent",
+        "warnings": [],
+        "details": {
+          "malware": "CLEAN",
+          "scope": {
+            "language": "python",
+            "declared_symbol": "BTCUSDT",
+            "declared_timeframe": "1h",
+            "detected_symbols": [],
+            "detected_timeframes": [],
+            "is_multi_symbol": false,
+            "is_multi_timeframe": false,
+            "extra_contexts": 0,
+            "warnings": []
+          },
+          "static_checks": "basic"
+        },
+        "cta": "Votre stratégie semble saine. Pour une analyse approfondie (multi-actifs, multi-UT, backtest recalculé), passez au Crash-Test Express à 49€."
+      }
+    },
+    {
+      "language": "pinescript",
+      "source_sha256": "df0f2c281c41ca19f4207464e2c993396e9f92efe69aa9be5e6bc13923277ba9",
+      "result": {
+        "score": 88,
+        "verdict": "Bon",
+        "warnings": [
+          "⚠️ La commission n'est pas entièrement déclarée dans strategy().",
+          "⚠️ Le slippage n'est pas déclaré dans strategy()."
+        ],
+        "details": {
+          "malware": "CLEAN",
+          "static_checks": 18,
+          "fails": 0,
+          "warnings": 4,
+          "scope": {
+            "language": "pinescript",
+            "declared_symbol": "BTCUSDT",
+            "declared_timeframe": "1h",
+            "detected_symbols": [],
+            "detected_timeframes": [],
+            "is_multi_symbol": false,
+            "is_multi_timeframe": false,
+            "extra_contexts": 0,
+            "warnings": []
+          }
+        },
+        "cta": "Votre stratégie semble saine. Pour une analyse approfondie (multi-actifs, multi-UT, backtest recalculé), passez au Crash-Test Express à 49€."
+      }
+    },
+    {
+      "language": "mql4",
+      "source_sha256": "e58154c5e104aef1680d94334e9ab9978670a8ed537d4bafbc683df78e4af603",
+      "result": {
+        "score": 100,
+        "verdict": "Excellent",
+        "warnings": [],
+        "details": {
+          "malware": "CLEAN",
+          "static_checks": 6,
+          "fails": 0,
+          "warnings": 0,
+          "scope": {
+            "language": "mql4",
+            "declared_symbol": "BTCUSDT",
+            "declared_timeframe": "1h",
+            "detected_symbols": [],
+            "detected_timeframes": [],
+            "is_multi_symbol": false,
+            "is_multi_timeframe": false,
+            "extra_contexts": 0,
+            "warnings": []
+          }
+        },
+        "cta": "Votre stratégie semble saine. Pour une analyse approfondie (multi-actifs, multi-UT, backtest recalculé), passez au Crash-Test Express à 49€."
+      }
+    },
+    {
+      "language": "mql5",
+      "source_sha256": "e58154c5e104aef1680d94334e9ab9978670a8ed537d4bafbc683df78e4af603",
+      "result": {
+        "score": 100,
+        "verdict": "Excellent",
+        "warnings": [],
+        "details": {
+          "malware": "CLEAN",
+          "static_checks": 6,
+          "fails": 0,
+          "warnings": 0,
+          "scope": {
+            "language": "mql5",
+            "declared_symbol": "BTCUSDT",
+            "declared_timeframe": "1h",
+            "detected_symbols": [],
+            "detected_timeframes": [],
+            "is_multi_symbol": false,
+            "is_multi_timeframe": false,
+            "extra_contexts": 0,
+            "warnings": []
+          }
+        },
+        "cta": "Votre stratégie semble saine. Pour une analyse approfondie (multi-actifs, multi-UT, backtest recalculé), passez au Crash-Test Express à 49€."
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "score": 0,
+      "verdict": "Critique"
+    },
+    {
+      "score": 1,
+      "verdict": "Critique"
+    },
+    {
+      "score": 2,
+      "verdict": "Critique"
+    },
+    {
+      "score": 3,
+      "verdict": "Critique"
+    },
+    {
+      "score": 4,
+      "verdict": "Critique"
+    },
+    {
+      "score": 5,
+      "verdict": "Critique"
+    },
+    {
+      "score": 6,
+      "verdict": "Critique"
+    },
+    {
+      "score": 7,
+      "verdict": "Critique"
+    },
+    {
+      "score": 8,
+      "verdict": "Critique"
+    },
+    {
+      "score": 9,
+      "verdict": "Critique"
+    },
+    {
+      "score": 10,
+      "verdict": "Critique"
+    },
+    {
+      "score": 11,
+      "verdict": "Critique"
+    },
+    {
+      "score": 12,
+      "verdict": "Critique"
+    },
+    {
+      "score": 13,
+      "verdict": "Critique"
+    },
+    {
+      "score": 14,
+      "verdict": "Critique"
+    },
+    {
+      "score": 15,
+      "verdict": "Critique"
+    },
+    {
+      "score": 16,
+      "verdict": "Critique"
+    },
+    {
+      "score": 17,
+      "verdict": "Critique"
+    },
+    {
+      "score": 18,
+      "verdict": "Critique"
+    },
+    {
+      "score": 19,
+      "verdict": "Critique"
+    },
+    {
+      "score": 20,
+      "verdict": "Critique"
+    },
+    {
+      "score": 21,
+      "verdict": "Critique"
+    },
+    {
+      "score": 22,
+      "verdict": "Critique"
+    },
+    {
+      "score": 23,
+      "verdict": "Critique"
+    },
+    {
+      "score": 24,
+      "verdict": "Critique"
+    },
+    {
+      "score": 25,
+      "verdict": "Critique"
+    },
+    {
+      "score": 26,
+      "verdict": "Critique"
+    },
+    {
+      "score": 27,
+      "verdict": "Critique"
+    },
+    {
+      "score": 28,
+      "verdict": "Critique"
+    },
+    {
+      "score": 29,
+      "verdict": "Critique"
+    },
+    {
+      "score": 30,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 31,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 32,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 33,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 34,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 35,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 36,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 37,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 38,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 39,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 40,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 41,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 42,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 43,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 44,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 45,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 46,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 47,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 48,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 49,
+      "verdict": "À vérifier"
+    },
+    {
+      "score": 50,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 51,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 52,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 53,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 54,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 55,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 56,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 57,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 58,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 59,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 60,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 61,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 62,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 63,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 64,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 65,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 66,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 67,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 68,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 69,
+      "verdict": "Moyen"
+    },
+    {
+      "score": 70,
+      "verdict": "Bon"
+    },
+    {
+      "score": 71,
+      "verdict": "Bon"
+    },
+    {
+      "score": 72,
+      "verdict": "Bon"
+    },
+    {
+      "score": 73,
+      "verdict": "Bon"
+    },
+    {
+      "score": 74,
+      "verdict": "Bon"
+    },
+    {
+      "score": 75,
+      "verdict": "Bon"
+    },
+    {
+      "score": 76,
+      "verdict": "Bon"
+    },
+    {
+      "score": 77,
+      "verdict": "Bon"
+    },
+    {
+      "score": 78,
+      "verdict": "Bon"
+    },
+    {
+      "score": 79,
+      "verdict": "Bon"
+    },
+    {
+      "score": 80,
+      "verdict": "Bon"
+    },
+    {
+      "score": 81,
+      "verdict": "Bon"
+    },
+    {
+      "score": 82,
+      "verdict": "Bon"
+    },
+    {
+      "score": 83,
+      "verdict": "Bon"
+    },
+    {
+      "score": 84,
+      "verdict": "Bon"
+    },
+    {
+      "score": 85,
+      "verdict": "Bon"
+    },
+    {
+      "score": 86,
+      "verdict": "Bon"
+    },
+    {
+      "score": 87,
+      "verdict": "Bon"
+    },
+    {
+      "score": 88,
+      "verdict": "Bon"
+    },
+    {
+      "score": 89,
+      "verdict": "Bon"
+    },
+    {
+      "score": 90,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 91,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 92,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 93,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 94,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 95,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 96,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 97,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 98,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 99,
+      "verdict": "Excellent"
+    },
+    {
+      "score": 100,
+      "verdict": "Excellent"
+    }
+  ]
+}

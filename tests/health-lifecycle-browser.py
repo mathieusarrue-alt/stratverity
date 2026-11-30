@@ -153,6 +153,7 @@ def run(args):
     output = args.output; output.mkdir(parents=True, exist_ok=False)
     front_paths = ['tests/health-lifecycle-browser.py', 'tests/health-unavailable-browser.py',
         'app/health-check/page.tsx', 'app/health-check/health-failure.ts',
+        'app/health-check/health-response.ts',
         'app/api/health-check/route.ts', 'app/api/eligibility/proxy.ts',
         'app/api/eligibility/session/route.ts', 'app/api/eligibility/email/request/route.ts',
         'app/api/eligibility/email/confirm/route.ts', 'app/i18n/messages.ts', 'vite.config.ts', 'worker/index.ts']
@@ -167,6 +168,8 @@ def run(args):
     proof = dict(schema='health-lifecycle-browser@1', pass_=False, fixture_only=True, authorization=False,
         real_provider=False, production_activated=False, submitted_code_executed=False, env_files_loaded=False,
         eligibility_fixture=True, lifecycle_fixture=True, os_ca_modified=False)
+    proof['mode'] = 'invalid-success' if args.invalid_success else 'lost-response'
+    proof['fault_injected'] = bool(args.invalid_success)
     backend = None; vite = None; health_statuses = []; failures = []; blocked = []; inspected = []
     try:
         site = f'https://127.0.0.1:{old.port()}'; lines = queue.Queue()
@@ -236,7 +239,7 @@ def run(args):
                     context = browser.new_context(locale='en-US', reduced_motion='reduce',
                         viewport={'width':1320,'height':1100}, ignore_https_errors=True)
                     browser_resources.callback(context.close)
-                    dispatches = []; lost_response = []; first_failure = []; page_errors = []
+                    dispatches = []; lost_response = []; injected_response = []; first_failure = []; page_errors = []
                     def allowed(url, websocket=False):
                         parsed = urlsplit(url)
                         return parsed.netloc == urlsplit(site).netloc and parsed.scheme == ('wss' if websocket else 'https')
@@ -264,6 +267,13 @@ def run(args):
                                 if doc.get('score') != 100:
                                     raise AssertionError('Unexpected completed Health response')
                                 lost_response.append(hashlib.sha256(body).hexdigest())
+                                if args.invalid_success:
+                                    doc['warnings'] = None
+                                    injected = json.dumps(doc).encode()
+                                    injected_response.append(hashlib.sha256(injected).hexdigest())
+                                    # Explicit transport fault; backend still persisted the valid result.
+                                    route.fulfill(status=200, content_type='application/json', body=injected)
+                                    return
                                 route.abort(); return
                         route.continue_()
                     context.route('**/*', guard)
@@ -303,14 +313,21 @@ def run(args):
                     page.screenshot(path=str(output/'technical-failure.png'), full_page=True, mask=[page.locator('textarea')])
                     inspected.append(command('inspect'))
                     assert inspected[-1]['scans'] == 1 and inspected[-1]['attempts'][0]['status'] == 'FAILED_TECHNICAL'
-                    proof['stage'] = 'LOST_REPLY'
-                    with page.expect_event('requestfailed', predicate=lambda request:
-                            urlsplit(request.url).path == '/api/health-check') as lost:
-                        submit.click()
-                    assert lost.value.failure
-                    expect(page.get_by_role('alert')).to_be_visible(timeout=15000)
+                    proof['stage'] = 'INVALID_SUCCESS' if args.invalid_success else 'LOST_REPLY'
+                    if args.invalid_success:
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as invalid:
+                            submit.click()
+                        assert invalid.value.status == 200 and len(injected_response) == 1
+                    else:
+                        with page.expect_event('requestfailed', predicate=lambda request:
+                                urlsplit(request.url).path == '/api/health-check') as lost:
+                            submit.click()
+                        assert lost.value.failure
+                    expect(page.get_by_role('alert')).to_have_text('The request could not be completed. No new score is available.', timeout=15000)
                     assert len(lost_response) == 1
-                    expect(page.get_by_role('img', name='Score 100/100', exact=True)).to_have_count(0)
+                    expect(page.get_by_role('img', name=re.compile(r'^Score '))).to_have_count(0)
+                    expect(page.get_by_role('heading', name='Share your score', exact=True)).to_have_count(0)
+                    expect(page.get_by_role('button', name='Download the card', exact=True)).to_have_count(0)
                     page.screenshot(path=str(output/'response-lost.png'), full_page=True, mask=[page.locator('textarea')])
                     inspected.append(command('inspect'))
                     assert inspected[-1]['scans'] == 2 and inspected[-1]['attempts'][0]['status'] == 'SUCCEEDED'
@@ -322,19 +339,28 @@ def run(args):
                     assert hashlib.sha256(cached_body).hexdigest() == lost_response[0]
                     expect(page.get_by_role('img', name='Score 100/100', exact=True)).to_be_visible()
                     expect(page.get_by_role('alert')).to_have_count(0)
+                    expect(page.get_by_role('heading', name='Share your score', exact=True)).to_be_visible()
+                    expect(page.get_by_role('button', name='Download the card', exact=True)).to_be_visible()
                     page.screenshot(path=str(output/'cached-success.png'), full_page=True, mask=[page.locator('textarea')])
                     final = command('inspect'); inspected.append(final)
                     assert final['scans'] == 2 and final['grants'] == final['rows'] == final['messages'] == 1
                     assert len(final['attempts']) == 1 and final['attempts'][0]['status'] == 'SUCCEEDED'
                     assert final['attempts'][0]['attempts'] == final['attempts'][0]['generation'] == 2
-                    assert len(dispatches) == 3 and len(set(dispatches)) == 1 and health_statuses == [503, 200] and not page_errors
+                    expected_statuses = [503, 200, 200] if args.invalid_success else [503, 200]
+                    assert len(dispatches) == 3 and len(set(dispatches)) == 1 and health_statuses == expected_statuses and not page_errors
                     proof.update(pass_=True, stage='COMPLETE', health_browser_statuses=health_statuses, dispatches=3,
                         real_failure_response_sha256=first_failure[0],
-                        identical_request_hashes=True, real_lost_response_sha256=lost_response[0],
+                        identical_request_hashes=True,
                         cached_response_sha256=hashlib.sha256(cached_body).hexdigest(), inspections=inspected,
                         session_cookie_secure_httponly=True, email_cookie_secure_httponly=True,
                         captured_messages=1, browser_errors=page_errors, blocked_requests=len(blocked),
                         source_sha256=hashlib.sha256(SOURCE.encode()).hexdigest())
+                    if args.invalid_success:
+                        assert injected_response[0] != lost_response[0]
+                        proof.update(original_success_sha256=lost_response[0],
+                                     injected_success_sha256=injected_response[0], mutated_field='warnings')
+                    else:
+                        proof['real_lost_response_sha256'] = lost_response[0]
                 assert command('stop') == {'stopped':True}; backend.wait(timeout=15)
                 assert backend.returncode == 0
                 old.stop_owned(vite); assert vite.returncode == 0
@@ -363,6 +389,7 @@ if __name__ == '__main__':
     parser.add_argument('--backend-fixture', action='store_true'); parser.add_argument('--site')
     parser.add_argument('--backend', type=Path, required=True); parser.add_argument('--python', type=Path)
     parser.add_argument('--fixture-dir', type=Path); parser.add_argument('--output', type=Path)
+    parser.add_argument('--invalid-success', action='store_true', help='Inject malformed transport JSON after real persisted success')
     parser.add_argument('--chrome', type=Path, default=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe'))
     args = parser.parse_args()
     backend_fixture(args) if args.backend_fixture else run(args)
