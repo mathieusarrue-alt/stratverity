@@ -341,6 +341,9 @@ def run(args):
                     expect(page.get_by_role('alert')).to_have_count(0)
                     expect(page.get_by_role('heading', name='Share your score', exact=True)).to_be_visible()
                     expect(page.get_by_role('button', name='Download the card', exact=True)).to_be_visible()
+                    expect(page.get_by_text('This code diagnostic is not a backtest. Choose an audit scope to see the available analyses.', exact=True)).to_be_visible()
+                    expect(page.locator('p').filter(has_text='Crash-Test Express à 49€.')).to_have_count(0)
+                    expect(page.get_by_role('link', name='Continue to a verifiable audit from €19 excl. tax')).to_have_attribute('href', '/configure')
                     page.screenshot(path=str(output/'cached-success.png'), full_page=True, mask=[page.locator('textarea')])
                     final = command('inspect'); inspected.append(final)
                     assert final['scans'] == 2 and final['grants'] == final['rows'] == final['messages'] == 1

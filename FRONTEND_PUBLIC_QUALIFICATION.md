@@ -1,5 +1,49 @@
 # Frontend — reprise publique et qualification locale
 
+## 30 novembre — paragraphe Health aligné, CLOSE/PASS frontend
+
+Le rendu utilise désormais la description locale fermée `health.auditDescription`
+FR/EN et fallbackEN réel dix locales, plus le lien configurateur existant dès19€.
+Le texte français legacy49€ n'est plus affiché sur cette page, mais reste dans
+l'API et dans les fixtures de compatibilité : aucun tarif ni backend changé.
+Champ CTA toujours requis/validé, prix Premium49€ légitime ailleurs inchangé.
+
+`npm test` principal : **120/120**, types DOM/Worker et build PASS. Quatre nouveaux
+tests CTA (13ciblés avec erreurs/décodeur également PASS). Recette HTTPS
+`HEALTH_CTA_BROWSER_20261130T2115Z` EXIT0/PASS, mode invalid-success explicite,
+25pins stables, deux scans/1grant/1rowSUCCEEDED/génération2,0pageerror/deux serveurs
+exit0. La descriptionEN exacte et le lien /configure sont vérifiés après reprise,
+absence de l'ancien paragraphe vérifiée ; PNG succès réellement ouvert principal.
+Corruption200 toujours refusée avant score/partage, cache récupéré identique.
+Preuves : evidence/health_cta_browser_20261130.json et health_cta_principal_20261130.xml.
+Préflight scoped READY pour ce texte factuel, pas validation juridique globale,
+ni changement de la disponibilité réelle des produits ou activation production.
+
+## 30 novembre — plan cohérence du paragraphe commercial Health
+
+ADAPTER uniquement le rendu : arrêter d'afficher le texte CTA legacy français
+49€ renvoyé par le backend, afficher une description locale fermée distinguant
+diagnostic de code et backtest, conserver le lien configurateur et son prix
+d'appel EXISTANT. Canonique pricing front/configure et back/billing launch-v0.3
+lus : 19/49/79+ concordants ; aucun tarif ni paiement à modifier. Champ `cta`
+conservé et toujours validé, API inchangée pour compatibilité. Ses autres
+consommateurs peuvent donc encore voir le texte legacy : pas de correction
+commerciale globale revendiquée.
+
+FR : « Ce diagnostic de code n’est pas un backtest. Choisissez un périmètre
+d’audit pour consulter les analyses disponibles. » EN équivalent, fallbackEN
+existant des dix autres locales. Revue indépendante approuvée avant code.
+Tests texte/rendu/lien et nouvelle recette navigateur, sans effacer les anciens
+lots. Aucun nouveau coût, fournisseur, dépendance, prix, abonnement ou garantie.
+
+Préflight communication trading appliqué : REVISE ancien paragraphe contradictoire,
+READY texte borné après tests ; nature réglementaire internationale non tranchée,
+pas d'avis juridique ou revendication de conformité globale. Repère officiel
+ESMA Article24 (communications claires/non trompeuses) consulté par prudence,
+sans assimiler automatiquement ce SaaS à une entreprise d'investissement :
+https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mifid-ii/article-24-general-principles-and
+Réemploi des composants/I18n et recherches précédentes, sans reprise de code externe.
+
 ## 30 novembre — réponses Health validées avant rendu, CLOSE/PASS local
 
 Décodeur `app/health-check/health-response.ts` relié à la page AVANT setResult.

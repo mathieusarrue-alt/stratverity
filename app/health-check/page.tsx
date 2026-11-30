@@ -397,7 +397,7 @@ export default function HealthCheckPage() {
                     )}
 
           <div className={styles.cta}>
-            <p>{result.cta}</p>
+            <p>{t("health.auditDescription")}</p>
             <Link href="/configure" className={styles.ctaButton}>
               {t("health.auditCta")}
               <span aria-hidden="true">→</span>
