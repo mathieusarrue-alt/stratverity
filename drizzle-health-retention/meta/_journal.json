@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796126066934,
+      "tag": "0000_lying_talon",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796126143159,
+      "tag": "0001_retention_immutable",
+      "breakpoints": true
+    }
+  ]
+}

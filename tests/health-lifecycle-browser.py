@@ -5,7 +5,7 @@ without importing Playwright or cryptography. Only static synthetic text is
 submitted; it is never executed as a customer strategy.
 """
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
@@ -16,6 +16,7 @@ import queue
 import re
 import shutil
 import socket
+import sqlite3
 import ssl
 import subprocess
 import sys
@@ -59,13 +60,29 @@ def backend_fixture(args):
         migrate_health_attempts)
     database = args.fixture_dir/'disposable-health.sqlite'
     registry = SQLiteEligibilityRegistry(database)
+    fixture_clock = [datetime.now(timezone.utc)] if args.expired_result else None
+    clock_options = {'clock':lambda: fixture_clock[0]} if args.expired_result else {}
     service = EligibilityService(registry=registry, proof_consumptions=SQLiteProofConsumptionRegistry(database),
         keys=PseudonymousKeyFactory(b'fixture-browser-identity-secret-32bytes-plus'),
-        proofs=SignedProofCodec(b'fixture-browser-proof-secret-32bytes-plus', key_id='browser-fixture'))
+        proofs=SignedProofCodec(b'fixture-browser-proof-secret-32bytes-plus', key_id='browser-fixture'),
+        **clock_options)
     migrate_health_attempts(database)
+    retention_options = {}
+    if args.expired_result:
+        from audit_app.health_check.result_retention import MIGRATIONS, SQLiteHealthResultRetention
+        with closing(sqlite3.connect(database)) as connection:
+            for migration in MIGRATIONS:
+                connection.executescript(migration.read_text(encoding='utf-8'))
+            connection.execute('BEGIN IMMEDIATE')
+            SQLiteHealthResultRetention.configure(connection, policy_version='fixture-browser-retention-v1',
+                activated_at=fixture_clock[0])
+            connection.commit()
+        retention = SQLiteHealthResultRetention(database,
+            policy_version='fixture-browser-retention-v1', activated_at=fixture_clock[0])
+        retention_options['result_retention'] = retention
     limits = HealthAttemptLimits(max_attempts=3, max_result_bytes=65536, max_owner_rows=2,
         max_total_rows=4, max_owner_reserved_bytes=131072, max_total_reserved_bytes=262144)
-    attempts = SQLiteHealthAttempts(service, limits=limits)
+    attempts = SQLiteHealthAttempts(service, limits=limits, **clock_options, **retention_options)
     sent = []; scans = [0]; original = health.scan_source
     class CaptureEmail:
         def send_verification_link(self, *, email, url):
@@ -113,8 +130,36 @@ def backend_fixture(args):
                 with registry._connect() as connection:
                     rows = connection.execute('SELECT status,attempts,generation,result_sha FROM health_attempts').fetchall()
                     grants = connection.execute('SELECT count(*) FROM eligibility_grants').fetchone()[0]
-                emit({'scans':scans[0], 'grants':grants, 'rows':len(rows), 'messages':len(sent),
-                      'attempts':[dict(row) for row in rows]})
+                    windows = connection.execute('SELECT state,reserved_at,first_available_at,expires_at,result_sha '
+                        'FROM health_result_retention_windows').fetchall() if args.expired_result else None
+                inspection = {'scans':scans[0], 'grants':grants, 'rows':len(rows), 'messages':len(sent),
+                              'attempts':[dict(row) for row in rows]}
+                if args.expired_result:
+                    inspection['retention_windows'] = [dict(row) for row in windows]
+                emit(inspection)
+            elif command == 'expire' and args.expired_result:
+                # Trusted fixture control, not an HTTP endpoint or public auth
+                # renewal: commit expiry at its real deadline, then restore the
+                # original clock so the existing short-lived cookies are valid.
+                original_time = fixture_clock[0]
+                try:
+                    with closing(registry._connect()) as connection:
+                        connection.execute('BEGIN IMMEDIATE')
+                        rows = connection.execute('SELECT attempt_id,status FROM health_attempts').fetchall()
+                        windows = connection.execute('SELECT state,expires_at FROM health_result_retention_windows').fetchall()
+                        if len(rows) != 1 or rows[0]['status'] != 'SUCCEEDED' or len(windows) != 1 or windows[0]['state'] != 'PUBLISHED':
+                            raise RuntimeError('Expected one published synthetic result')
+                        fixture_clock[0] = datetime.fromisoformat(windows[0]['expires_at'])
+                        if fixture_clock[0].tzinfo is None or fixture_clock[0] <= original_time:
+                            raise RuntimeError('Expected future aware expiry')
+                        if retention.access_in_transaction(connection, attempt_id=rows[0]['attempt_id'], now=fixture_clock[0]) is not False:
+                            raise RuntimeError('Expected denied access at expiry')
+                        connection.commit()
+                        if connection.execute('SELECT state FROM health_result_retention_windows').fetchone()[0] != 'EXPIRED':
+                            raise RuntimeError('Expiration was not committed')
+                finally:
+                    fixture_clock[0] = original_time
+                emit({'expired':True, 'fixture_clock_advanced_then_restored':True})
             elif command == 'stop':
                 emit({'stopped':True}); break
             else:
@@ -163,12 +208,16 @@ def run(args):
         'audit_app/eligibility/service.py', 'audit_app/eligibility/registry.py',
         'audit_app/eligibility/proofs.py', 'audit_app/eligibility/proof_registry.py',
         'audit_app/eligibility/identity.py', 'audit_app/storage/migrations/001_health_attempts.sql']
+    if args.expired_result:
+        back_paths += ['audit_app/health_check/result_retention.py',
+            'audit_app/storage/migrations/001_health_result_retention.sql',
+            'audit_app/storage/migrations/002_health_result_retention_immutable.sql']
     paths = [ROOT/path for path in front_paths]+[args.backend/path for path in back_paths]
     before = {str(path):old.digest(path) for path in paths}
     proof = dict(schema='health-lifecycle-browser@1', pass_=False, fixture_only=True, authorization=False,
         real_provider=False, production_activated=False, submitted_code_executed=False, env_files_loaded=False,
         eligibility_fixture=True, lifecycle_fixture=True, os_ca_modified=False)
-    proof['mode'] = 'invalid-success' if args.invalid_success else 'lost-response'
+    proof['mode'] = 'expired-result' if args.expired_result else ('invalid-success' if args.invalid_success else 'lost-response')
     proof['fault_injected'] = bool(args.invalid_success)
     backend = None; vite = None; health_statuses = []; failures = []; blocked = []; inspected = []
     try:
@@ -182,7 +231,8 @@ def run(args):
                 back_log = resources.enter_context((output/'backend-private.log').open('w', encoding='utf8'))
                 vite_log = resources.enter_context((output/'frontend-private.log').open('w', encoding='utf8'))
                 backend = subprocess.Popen([str(args.python), str(Path(__file__).resolve()), '--backend-fixture',
-                    '--backend', str(args.backend), '--fixture-dir', str(private), '--site', site],
+                    '--backend', str(args.backend), '--fixture-dir', str(private), '--site', site]
+                    + (['--expired-result'] if args.expired_result else []),
                     cwd=args.backend, env=old.environment(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                     stderr=back_log, text=True, encoding='utf8', bufsize=1)
                 resources.callback(old.stop_owned, backend)
@@ -240,6 +290,7 @@ def run(args):
                         viewport={'width':1320,'height':1100}, ignore_https_errors=True)
                     browser_resources.callback(context.close)
                     dispatches = []; lost_response = []; injected_response = []; first_failure = []; page_errors = []
+                    expired_response = []
                     def allowed(url, websocket=False):
                         parsed = urlsplit(url)
                         return parsed.netloc == urlsplit(site).netloc and parsed.scheme == ('wss' if websocket else 'https')
@@ -275,6 +326,16 @@ def run(args):
                                     route.fulfill(status=200, content_type='application/json', body=injected)
                                     return
                                 route.abort(); return
+                            if len(dispatches) == 4 and args.expired_result:
+                                # Capture the actual proxy body before Chrome CDP;
+                                # the UI intentionally ignores non-OK bodies.
+                                result = route.fetch(max_redirects=0, max_retries=0, timeout=30000)
+                                body = result.body()
+                                assert result.status == 410 and result.headers.get('cache-control') == 'no-store'
+                                assert json.loads(body) == {'detail':{'code':'HEALTH_RESULT_EXPIRED'}}
+                                expired_response.append(hashlib.sha256(body).hexdigest())
+                                route.fulfill(response=result)
+                                return
                         route.continue_()
                     context.route('**/*', guard)
                     context.route_web_socket('**/*', lambda route: route.connect_to_server() if allowed(route.url, True) else route.close())
@@ -345,13 +406,36 @@ def run(args):
                     expect(page.locator('p').filter(has_text='Crash-Test Express à 49€.')).to_have_count(0)
                     expect(page.get_by_role('link', name='Continue to a verifiable audit from €19 excl. tax')).to_have_attribute('href', '/configure')
                     page.screenshot(path=str(output/'cached-success.png'), full_page=True, mask=[page.locator('textarea')])
+                    if args.expired_result:
+                        published = command('inspect'); inspected.append(published)
+                        assert len(published['retention_windows']) == 1
+                        assert published['retention_windows'][0]['state'] == 'PUBLISHED'
+                        assert published['retention_windows'][0]['result_sha'] == published['attempts'][0]['result_sha']
+                        expiry_control = command('expire')
+                        assert expiry_control == {'expired':True, 'fixture_clock_advanced_then_restored':True}
+                        proof['fixture_clock_advanced_then_restored'] = True
+                        proof['public_session_renewal_claimed'] = False
+                        proof['stage'] = 'EXPIRED_REPLY'
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as expired:
+                            submit.click()
+                        assert expired.value.status == 410 and len(expired_response) == 1
+                        expect(page.get_by_role('alert')).to_have_text('The access period for this result has expired. No new score is available.')
+                        expect(page.get_by_role('img', name=re.compile(r'^Score '))).to_have_count(0)
+                        expect(page.get_by_role('heading', name='Share your score', exact=True)).to_have_count(0)
+                        expect(page.get_by_role('button', name='Download the card', exact=True)).to_have_count(0)
+                        page.screenshot(path=str(output/'expired-result.png'), full_page=True, mask=[page.locator('textarea')])
                     final = command('inspect'); inspected.append(final)
                     assert final['scans'] == 2 and final['grants'] == final['rows'] == final['messages'] == 1
                     assert len(final['attempts']) == 1 and final['attempts'][0]['status'] == 'SUCCEEDED'
                     assert final['attempts'][0]['attempts'] == final['attempts'][0]['generation'] == 2
-                    expected_statuses = [503, 200, 200] if args.invalid_success else [503, 200]
-                    assert len(dispatches) == 3 and len(set(dispatches)) == 1 and health_statuses == expected_statuses and not page_errors
-                    proof.update(pass_=True, stage='COMPLETE', health_browser_statuses=health_statuses, dispatches=3,
+                    if args.expired_result:
+                        assert len(final['retention_windows']) == 1 and final['retention_windows'][0]['state'] == 'EXPIRED'
+                        assert {k:v for k,v in final['retention_windows'][0].items() if k != 'state'} == {
+                            k:v for k,v in published['retention_windows'][0].items() if k != 'state'}
+                    expected_statuses = [503, 200, 410] if args.expired_result else ([503, 200, 200] if args.invalid_success else [503, 200])
+                    expected_dispatches = 4 if args.expired_result else 3
+                    assert len(dispatches) == expected_dispatches and len(set(dispatches)) == 1 and health_statuses == expected_statuses and not page_errors
+                    proof.update(pass_=True, stage='COMPLETE', health_browser_statuses=health_statuses, dispatches=expected_dispatches,
                         real_failure_response_sha256=first_failure[0],
                         identical_request_hashes=True,
                         cached_response_sha256=hashlib.sha256(cached_body).hexdigest(), inspections=inspected,
@@ -364,6 +448,8 @@ def run(args):
                                      injected_success_sha256=injected_response[0], mutated_field='warnings')
                     else:
                         proof['real_lost_response_sha256'] = lost_response[0]
+                    if args.expired_result:
+                        proof['real_expired_response_sha256'] = expired_response[0]
                 assert command('stop') == {'stopped':True}; backend.wait(timeout=15)
                 assert backend.returncode == 0
                 old.stop_owned(vite); assert vite.returncode == 0
@@ -392,7 +478,9 @@ if __name__ == '__main__':
     parser.add_argument('--backend-fixture', action='store_true'); parser.add_argument('--site')
     parser.add_argument('--backend', type=Path, required=True); parser.add_argument('--python', type=Path)
     parser.add_argument('--fixture-dir', type=Path); parser.add_argument('--output', type=Path)
-    parser.add_argument('--invalid-success', action='store_true', help='Inject malformed transport JSON after real persisted success')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--invalid-success', action='store_true', help='Inject malformed transport JSON after real persisted success')
+    modes.add_argument('--expired-result', action='store_true', help='Observe expiry in the trusted fixture, restore clock, then verify real HTTP410')
     parser.add_argument('--chrome', type=Path, default=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe'))
     args = parser.parse_args()
     backend_fixture(args) if args.backend_fixture else run(args)
