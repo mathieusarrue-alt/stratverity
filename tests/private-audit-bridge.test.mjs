@@ -161,6 +161,36 @@ test("status uses 200 and strips key, private identities and report fields", asy
   }
 });
 
+test("report access projection validates the full status relation and strips hostile extras",async()=>{
+  for(const access of ['AVAILABLE','EXPIRED','UNAVAILABLE'])for(const ready of [true,false])
+  for(const paid of [true,false])for(const delivered of [true,false])for(const succeeded of [true,false]){
+    const status={authorization:false,checkout_status:paid?'PAID_PENDING_PROVISIONING':'CHECKOUT_CREATED',
+      job_status:succeeded?'SUCCEEDED':'RUNNING',delivery_status:delivered?'DELIVERED':'NOT_READY',
+      report_ready:ready,report_access_status:access};
+    const complete=paid&&delivered&&succeeded;
+    const valid=(!ready||complete)&&(access==='AVAILABLE'?ready:!ready)&&(access!=='EXPIRED'||complete);
+    const response=await proxyPrivateAudit(request(),'a','status',config({checkoutEnabled:true,
+      send:async()=>Response.json({...status,source:'private',owner_ref:'private',report_id:'private',
+        report_url:'https://hostile.invalid',message:'<script>hostile</script>'})}));
+    assert.equal(response.status,valid?200:503,JSON.stringify(status));
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    if(valid)assert.deepEqual(await response.json(),status);
+    else assert.doesNotMatch(await response.text(),/private|hostile/);
+  }
+});
+
+test("report access is optional only for legacy, never null, coerced or an unknown string",async()=>{
+  const legacy={authorization:false,checkout_status:'PAID_PENDING_PROVISIONING',job_status:'SUCCEEDED',
+    delivery_status:'DELIVERED',report_ready:false};
+  const send=async value=>proxyPrivateAudit(request(),'a','status',config({checkoutEnabled:true,
+    send:async()=>Response.json(value)}));
+  assert.deepEqual(await (await send(legacy)).json(),legacy);
+  for(const value of [null,true,false,0,410,{},[],['EXPIRED'],'expired','UNKNOWN','<script>EXPIRED</script>']){
+    const response=await send({...legacy,report_access_status:value});
+    assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/script|UNKNOWN|EXPIRED/);
+  }
+});
+
 test("bad checkout upstream states, costs and origins remain closed", async () => {
   for (const bad of [{...checkout,checkout_url:"https://evilstripe.com/pay"},
     {...checkout,checkout_url:"https://checkout.stripe.com:444/pay"},

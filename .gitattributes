@@ -11,6 +11,7 @@
 /drizzle-health-retention/meta/*.json -text
 /evidence/health_result_retention_20261201/*.json -text whitespace=cr-at-eol
 /evidence/health_result_retention_20261201/*.log -text -whitespace
+/evidence/private_report_expiry_status_20261201/*.log -text -whitespace
 
 # Preserve raw build route-table padding; this is evidence, not source style.
 /evidence/report_retention_20261201/*.log -text -whitespace

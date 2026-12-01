@@ -127,18 +127,26 @@ export async function checkoutPrivateAudit(attempt: string, scope: object, quote
       tax_calculation:price.tax_calculation})});
 }
 
+export type ReportAccessStatus = "AVAILABLE" | "EXPIRED" | "UNAVAILABLE";
+
 export async function statusPrivateAudit(attempt: string, scope: object, checkoutSessionId: string, send: typeof fetch = fetch) {
   if (!sessionId.test(checkoutSessionId)) throw new Error("Invalid private Audit session");
   const data = await privateAuditPost(attempt,"status",{scope,checkout_session_id:checkoutSessionId},send);
-  if (!record(data) || !checkoutStates.has(String(data.checkout_status))
+  const hasAccess = record(data) && Object.hasOwn(data,"report_access_status"), access = data?.report_access_status;
+  if (!record(data) || typeof data.checkout_status !== "string" || !checkoutStates.has(data.checkout_status)
     || !(data.job_status === null || typeof data.job_status === "string" && jobStates.has(data.job_status))
     || ![null,"DELIVERED","NOT_READY"].includes(data.delivery_status as string | null)
     || typeof data.report_ready !== "boolean"
-    || (data.report_ready && (data.checkout_status !== "PAID_PENDING_PROVISIONING" || data.delivery_status !== "DELIVERED" || data.job_status !== "SUCCEEDED"))) {
+    || (data.report_ready && (data.checkout_status !== "PAID_PENDING_PROVISIONING" || data.delivery_status !== "DELIVERED" || data.job_status !== "SUCCEEDED"))
+    || (hasAccess && (typeof access !== "string" || !["AVAILABLE","EXPIRED","UNAVAILABLE"].includes(access)
+      || (access === "AVAILABLE" ? data.report_ready !== true : data.report_ready !== false)
+      || (access === "EXPIRED" && (data.checkout_status !== "PAID_PENDING_PROVISIONING"
+        || data.delivery_status !== "DELIVERED" || data.job_status !== "SUCCEEDED"))))) {
     throw new Error("Unexpected private Audit status");
   }
   return Object.freeze({authorization:false,checkout_status:String(data.checkout_status),job_status:data.job_status,
-    delivery_status:data.delivery_status,report_ready:data.report_ready});
+    delivery_status:data.delivery_status,report_ready:data.report_ready,
+    ...(hasAccess ? {report_access_status:access as ReportAccessStatus} : {})});
 }
 
 export function privateAuditReportUiMode(){

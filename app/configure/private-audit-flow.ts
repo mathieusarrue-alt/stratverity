@@ -134,6 +134,7 @@ export function pollPrivateAudit(t:AuditTransaction,session:string,onStatus:(s:S
       catch{return current()?"unavailable":"stopped";}
       finally{clearTimeout(timer);stop.signal.removeEventListener("abort",abort);}
       if(!current())return "stopped";onStatus(status);if(!current())return "stopped";
+      if(status.report_access_status==="EXPIRED")return "expired";
       if(status.report_ready)return "ready";
       if(["PAYMENT_FAILED","EXPIRED","REVIEW_REQUIRED"].includes(status.checkout_status)||status.job_status==="DEAD_LETTER")return "review";
       if(count<23)await wait();

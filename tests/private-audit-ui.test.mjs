@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import ts from 'typescript';
+import {messages as localeMessages} from '../app/i18n/messages.ts';
 const require=createRequire(import.meta.url);
 // Render the actual TSX with deterministic hooks. Browser qualification is separate.
 function harness(path,mocks,props={}){
@@ -79,6 +80,33 @@ test('SPA query change cancels old status and cannot display its late ready resu
   polls[0].resolve('ready');await Promise.resolve();h.render();assert.doesNotMatch(h.text(),/report is ready/);
   polls[1].resolve('ready');await Promise.resolve();h.render();assert.match(h.text(),/Email receipt has not been verified/);h.unmount();delete global.window;
 });
+test('expired report shell renders FR/EN and actual EN fallback without download, payment or waiting invitation',async()=>{
+  const original=global.window;
+  try{
+    for(const locale of Object.keys(localeMessages)){
+      global.window={location:{hostname:'127.0.0.1',search:'?attempt=a&session_id=cs_a',hash:''},
+        addEventListener(){},removeEventListener(){},sessionStorage:{}};
+      let polls=0;
+      const h=harness('../app/configure/private-success/page.tsx',{
+        'next/navigation':{useSearchParams:()=>new URLSearchParams(window.location.search)},
+        '../../i18n/I18nProvider':{useI18n:()=>({locale})},
+        '../private-audit-flow':{privateAuditCheckoutUiMode:()=>true,
+          privateReturnContext:()=>({transaction:{attempt:'a'},session:'cs_a'}),
+          pollPrivateAudit:(_t,_s,update)=>{polls++;update({report_access_status:'EXPIRED',report_ready:false});
+            return{finished:Promise.resolve('expired'),stop(){}};}}});
+      h.render();await Promise.resolve();h.render();
+      assert.equal(polls,1);
+      assert.equal(h.find('p').props.children,locale==='fr'
+        ?'Le délai d’accès à ce rapport a expiré. Le rapport n’est plus accessible.'
+        :'The access period for this report has expired. The report is no longer accessible.');
+      assert.doesNotMatch(h.text(),/Processing|continue|again|later|payment|Traitement|attend|Revenez|paiement/i);
+      assert.equal(h.find('button'),undefined);assert.equal(h.find('a'),undefined);
+      assert.equal(h.all().filter(node=>node?.props?.search!==undefined).length,0);
+      h.unmount();
+    }
+  }finally{global.window=original;}
+});
+
 test('config private ABA epoch and exact payload guards precede source and quote; legacy isolated',()=>{
   const source=readFileSync(new URL('../app/configure/page.tsx',import.meta.url),'utf8');
   assert.match(source,/currentPayloadRef.current!==currentPayload\)previewRevision.current\+\+/);

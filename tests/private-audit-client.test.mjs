@@ -174,6 +174,34 @@ test("private status projection contains no legacy owner or report authority", a
   }
 });
 
+test("report access client mirrors the full status relation and projects only closed fields",async()=>{
+  for(const access of ['AVAILABLE','EXPIRED','UNAVAILABLE'])for(const ready of [true,false])
+  for(const paid of [true,false])for(const delivered of [true,false])for(const succeeded of [true,false]){
+    const status={authorization:false,checkout_status:paid?'PAID_PENDING_PROVISIONING':'CHECKOUT_CREATED',
+      job_status:succeeded?'SUCCEEDED':'RUNNING',delivery_status:delivered?'DELIVERED':'NOT_READY',
+      report_ready:ready,report_access_status:access};
+    const complete=paid&&delivered&&succeeded;
+    const valid=(!ready||complete)&&(access==='AVAILABLE'?ready:!ready)&&(access!=='EXPIRED'||complete);
+    const call=()=>statusPrivateAudit('a',scope,'cs_test_fixture001',async()=>Response.json({...status,
+      source:'private',owner_ref:'private',report_id:'private',report_url:'https://hostile.invalid',
+      message:'<script>hostile</script>'}));
+    if(valid){const projected=await call();assert.deepEqual(projected,status);assert.equal(Object.isFrozen(projected),true);}
+    else await assert.rejects(call(),{message:'Unexpected private Audit status'});
+  }
+});
+
+test("report access client accepts absent legacy but rejects present undefined, bad types and homonyms",async()=>{
+  const legacy={authorization:false,checkout_status:'PAID_PENDING_PROVISIONING',job_status:'SUCCEEDED',
+    delivery_status:'DELIVERED',report_ready:false};
+  const read=value=>statusPrivateAudit('a',scope,'cs_test_fixture001',async()=>({status:200,json:async()=>value}));
+  assert.deepEqual(await read(legacy),legacy);
+  for(const value of [undefined,null,true,false,0,410,{},[],['EXPIRED'],new String('EXPIRED'),
+    'expired','UNKNOWN','<script>EXPIRED</script>',{toString(){throw Error('must not coerce');}}]){
+    await assert.rejects(read({...legacy,report_access_status:value}),{message:'Unexpected private Audit status'});
+  }
+  await assert.rejects(read({...legacy,checkout_status:['PAID_PENDING_PROVISIONING']}),{message:'Unexpected private Audit status'});
+});
+
 test("invalid operation, attempt or key cannot dispatch; strict response code applies", async () => {
   const forbidden=async()=>assert.fail("fetch called");
   for (const args of [["../escape","status",{},forbidden],["a","unknown",{},forbidden],

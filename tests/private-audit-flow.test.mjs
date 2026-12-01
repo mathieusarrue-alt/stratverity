@@ -133,6 +133,34 @@ test("request timeout stops polling and a ready status is not an email claim",as
   assert.equal(await completed.finished,"ready");assert.equal(calls,1);
 });
 
+test("authenticated expired report stops on the first status without another fetch or side effect",async()=>{
+  const expired={...pending,checkout_status:'PAID_PENDING_PROVISIONING',job_status:'SUCCEEDED',
+    delivery_status:'DELIVERED',report_access_status:'EXPIRED'};
+  let calls=0,updates=0;
+  const poll=pollPrivateAudit(transaction(),session,status=>{updates++;assert.deepEqual(status,expired);},
+    {intervalMs:0,send:async(url,init)=>{
+      calls++;assert.match(url,/\/status$/);assert.equal(init.method,'POST');
+      assert.equal(init.headers['Idempotency-Key'],undefined);
+      return Response.json({...expired,source:'not retained',report_url:'https://hostile.invalid'});
+    }});
+  assert.equal(await poll.finished,'expired');assert.equal(calls,1);assert.equal(updates,1);
+});
+
+test("false legacy and UNAVAILABLE never imply report expiry; payment expiry still means review",async()=>{
+  const delivered={...pending,checkout_status:'PAID_PENDING_PROVISIONING',job_status:'SUCCEEDED',delivery_status:'DELIVERED'};
+  for(const status of [delivered,{...delivered,report_access_status:'UNAVAILABLE'}]){
+    let calls=0;const poll=pollPrivateAudit(transaction(),session,()=>{},
+      {intervalMs:0,send:async()=>{calls++;return Response.json(status);}});
+    assert.equal(await poll.finished,'limit');assert.equal(calls,24);
+  }
+  let calls=0;const payment=pollPrivateAudit(transaction(),session,()=>{},
+    {send:async()=>{calls++;return Response.json({...pending,checkout_status:'EXPIRED'});}});
+  assert.equal(await payment.finished,'review');assert.equal(calls,1);
+  const malformed=pollPrivateAudit(transaction(),session,()=>assert.fail('invalid status update'),
+    {send:async()=>Response.json({...delivered,report_access_status:'EXPIRED',report_ready:true})});
+  assert.equal(await malformed.finished,'unavailable');
+});
+
 test("stopping inside a status update finishes before scheduling the next interval",async()=>{
   let poll;poll=pollPrivateAudit(transaction(),session,()=>poll.stop(),{intervalMs:10000,
     send:async()=>Response.json(pending)});

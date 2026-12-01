@@ -108,13 +108,18 @@ function checkoutProjection(data: Record<string,unknown>) {
 }
 
 function statusProjection(data: Record<string,unknown>) {
+  const hasAccess = Object.hasOwn(data,"report_access_status"), access = data.report_access_status;
   if (typeof data.checkout_status !== "string" || !CHECKOUT_STATES.has(data.checkout_status)
     || !(data.job_status === null || typeof data.job_status === "string" && JOB_STATES.has(data.job_status))
     || ![null,"DELIVERED","NOT_READY"].includes(data.delivery_status as string | null)
     || typeof data.report_ready !== "boolean"
-    || (data.report_ready && (data.checkout_status !== "PAID_PENDING_PROVISIONING" || data.delivery_status !== "DELIVERED" || data.job_status !== "SUCCEEDED"))) return null;
+    || (data.report_ready && (data.checkout_status !== "PAID_PENDING_PROVISIONING" || data.delivery_status !== "DELIVERED" || data.job_status !== "SUCCEEDED"))
+    || (hasAccess && (typeof access !== "string" || !["AVAILABLE","EXPIRED","UNAVAILABLE"].includes(access)
+      || (access === "AVAILABLE" ? data.report_ready !== true : data.report_ready !== false)
+      || (access === "EXPIRED" && (data.checkout_status !== "PAID_PENDING_PROVISIONING"
+        || data.delivery_status !== "DELIVERED" || data.job_status !== "SUCCEEDED"))))) return null;
   return {checkout_status:data.checkout_status,job_status:data.job_status,delivery_status:data.delivery_status,
-    report_ready:data.report_ready,authorization:false};
+    report_ready:data.report_ready,...(hasAccess ? {report_access_status:access} : {}),authorization:false};
 }
 
 export async function proxyPrivateAudit(request: Request, attempt: string, operation: string, config: BridgeConfig) {
