@@ -60,15 +60,16 @@ def backend_fixture(args):
         migrate_health_attempts)
     database = args.fixture_dir/'disposable-health.sqlite'
     registry = SQLiteEligibilityRegistry(database)
-    fixture_clock = [datetime.now(timezone.utc)] if args.expired_result else None
-    clock_options = {'clock':lambda: fixture_clock[0]} if args.expired_result else {}
+    has_retention = args.expired_result or args.reverify_email
+    fixture_clock = [datetime.now(timezone.utc)] if has_retention else None
+    clock_options = {'clock':lambda: fixture_clock[0]} if has_retention else {}
     service = EligibilityService(registry=registry, proof_consumptions=SQLiteProofConsumptionRegistry(database),
         keys=PseudonymousKeyFactory(b'fixture-browser-identity-secret-32bytes-plus'),
         proofs=SignedProofCodec(b'fixture-browser-proof-secret-32bytes-plus', key_id='browser-fixture'),
         **clock_options)
     migrate_health_attempts(database)
     retention_options = {}
-    if args.expired_result:
+    if has_retention:
         from audit_app.health_check.result_retention import MIGRATIONS, SQLiteHealthResultRetention
         with closing(sqlite3.connect(database)) as connection:
             for migration in MIGRATIONS:
@@ -104,6 +105,27 @@ def backend_fixture(args):
     app.include_router(build_eligibility_router(adapter))
     app.include_router(build_health_check_router((args.site,), adapter,
         health_attempts=attempts, health_profile_version='fixture-browser-v1'))
+    http_counts = {'session_posts':0, 'email_requests':0}
+    reverify_baseline = None
+    def private_identity():
+        with closing(registry._connect()) as connection:
+            rows = connection.execute('''SELECT h.owner_ref,h.binding_sha,h.grant_id,h.source_sha,
+                h.profile_sha,g.device_key,g.normalized_content_hash,h.attempts,h.generation,h.result_sha,
+                w.state,w.first_available_at,w.expires_at,w.result_sha
+                FROM health_attempts h JOIN eligibility_grants g ON g.grant_id=h.grant_id
+                JOIN health_result_retention_windows w ON w.attempt_id=h.attempt_id''').fetchall()
+        if len(rows) != 1 or rows[0]['state'] != 'PUBLISHED':
+            raise RuntimeError('Expected one published result for email reverification')
+        return tuple(rows[0])  # private memory only, never emitted
+    if args.reverify_email:
+        @app.middleware('http')
+        async def count_verification(request, call_next):
+            if request.method == 'POST':
+                if request.url.path == '/v1/eligibility/session':
+                    http_counts['session_posts'] += 1
+                elif request.url.path == '/v1/eligibility/email/request':
+                    http_counts['email_requests'] += 1
+            return await call_next(request)
     @app.get('/auth/v1/settings')
     def settings():
         return {'external':{}}
@@ -123,20 +145,30 @@ def backend_fixture(args):
         for line in sys.stdin:
             command = line.strip()
             if command == 'link':
-                if len(sent) != 1:
+                if len(sent) not in ({1,2} if args.reverify_email else {1}):
                     raise RuntimeError('Expected exactly one captured synthetic message')
-                emit({'url':sent[0]})  # private pipe only, never written into proof
+                emit({'url':sent[-1]})  # private pipe only, never written into proof
             elif command == 'inspect':
                 with registry._connect() as connection:
                     rows = connection.execute('SELECT status,attempts,generation,result_sha FROM health_attempts').fetchall()
                     grants = connection.execute('SELECT count(*) FROM eligibility_grants').fetchone()[0]
                     windows = connection.execute('SELECT state,reserved_at,first_available_at,expires_at,result_sha '
-                        'FROM health_result_retention_windows').fetchall() if args.expired_result else None
+                        'FROM health_result_retention_windows').fetchall() if has_retention else None
                 inspection = {'scans':scans[0], 'grants':grants, 'rows':len(rows), 'messages':len(sent),
                               'attempts':[dict(row) for row in rows]}
-                if args.expired_result:
+                if has_retention:
                     inspection['retention_windows'] = [dict(row) for row in windows]
+                if args.reverify_email:
+                    inspection.update(http_counts)
+                    if reverify_baseline is not None:
+                        inspection['identity_and_retention_stable'] = private_identity() == reverify_baseline
                 emit(inspection)
+            elif command == 'advance-email' and args.reverify_email:
+                if reverify_baseline is not None or len(sent) != 1 or scans[0] != 2:
+                    raise RuntimeError('Email advance requires the first completed cache only')
+                reverify_baseline = private_identity()
+                fixture_clock[0] += timedelta(hours=13)
+                emit({'advanced_hours':13,'identity_and_retention_stable':private_identity() == reverify_baseline})
             elif command == 'expire' and args.expired_result:
                 # Trusted fixture control, not an HTTP endpoint or public auth
                 # renewal: commit expiry at its real deadline, then restore the
@@ -199,6 +231,7 @@ def run(args):
     front_paths = ['tests/health-lifecycle-browser.py', 'tests/health-unavailable-browser.py',
         'app/health-check/page.tsx', 'app/health-check/health-failure.ts',
         'app/health-check/health-response.ts',
+        'app/health-check/health-verification.ts',
         'app/api/health-check/route.ts', 'app/api/eligibility/proxy.ts',
         'app/api/eligibility/session/route.ts', 'app/api/eligibility/email/request/route.ts',
         'app/api/eligibility/email/confirm/route.ts', 'app/i18n/messages.ts', 'vite.config.ts', 'worker/index.ts']
@@ -208,7 +241,7 @@ def run(args):
         'audit_app/eligibility/service.py', 'audit_app/eligibility/registry.py',
         'audit_app/eligibility/proofs.py', 'audit_app/eligibility/proof_registry.py',
         'audit_app/eligibility/identity.py', 'audit_app/storage/migrations/001_health_attempts.sql']
-    if args.expired_result:
+    if args.expired_result or args.reverify_email:
         back_paths += ['audit_app/health_check/result_retention.py',
             'audit_app/storage/migrations/001_health_result_retention.sql',
             'audit_app/storage/migrations/002_health_result_retention_immutable.sql']
@@ -217,7 +250,7 @@ def run(args):
     proof = dict(schema='health-lifecycle-browser@1', pass_=False, fixture_only=True, authorization=False,
         real_provider=False, production_activated=False, submitted_code_executed=False, env_files_loaded=False,
         eligibility_fixture=True, lifecycle_fixture=True, os_ca_modified=False)
-    proof['mode'] = 'expired-result' if args.expired_result else ('invalid-success' if args.invalid_success else 'lost-response')
+    proof['mode'] = 'reverify-email' if args.reverify_email else ('expired-result' if args.expired_result else ('invalid-success' if args.invalid_success else 'lost-response'))
     proof['fault_injected'] = bool(args.invalid_success)
     backend = None; vite = None; health_statuses = []; failures = []; blocked = []; inspected = []
     try:
@@ -232,7 +265,7 @@ def run(args):
                 vite_log = resources.enter_context((output/'frontend-private.log').open('w', encoding='utf8'))
                 backend = subprocess.Popen([str(args.python), str(Path(__file__).resolve()), '--backend-fixture',
                     '--backend', str(args.backend), '--fixture-dir', str(private), '--site', site]
-                    + (['--expired-result'] if args.expired_result else []),
+                    + (['--expired-result'] if args.expired_result else ['--reverify-email'] if args.reverify_email else []),
                     cwd=args.backend, env=old.environment(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                     stderr=back_log, text=True, encoding='utf8', bufsize=1)
                 resources.callback(old.stop_owned, backend)
@@ -290,13 +323,21 @@ def run(args):
                         viewport={'width':1320,'height':1100}, ignore_https_errors=True)
                     browser_resources.callback(context.close)
                     dispatches = []; lost_response = []; injected_response = []; first_failure = []; page_errors = []
-                    expired_response = []
+                    expired_response = []; email_denied_response = []; session_posts = []; email_requests = []
                     def allowed(url, websocket=False):
                         parsed = urlsplit(url)
                         return parsed.netloc == urlsplit(site).netloc and parsed.scheme == ('wss' if websocket else 'https')
                     def guard(route):
                         if not allowed(route.request.url):
                             blocked.append(urlsplit(route.request.url).hostname); route.abort(); return
+                        if args.reverify_email and route.request.method == 'POST':
+                            endpoint = urlsplit(route.request.url).path
+                            if endpoint == '/api/eligibility/session':
+                                session_posts.append(True)
+                            elif endpoint == '/api/eligibility/email/request':
+                                doc = json.loads(route.request.post_data_buffer or b'')
+                                assert doc == {'email':'fixture@example.invalid'}
+                                email_requests.append(True)
                         if urlsplit(route.request.url).path == '/api/health-check' and route.request.method == 'POST':
                             dispatches.append(hashlib.sha256(route.request.post_data_buffer or b'').hexdigest())
                             if len(dispatches) == 1:
@@ -336,6 +377,14 @@ def run(args):
                                 expired_response.append(hashlib.sha256(body).hexdigest())
                                 route.fulfill(response=result)
                                 return
+                            if len(dispatches) == 4 and args.reverify_email:
+                                result = route.fetch(max_redirects=0, max_retries=0, timeout=30000)
+                                body = result.body()
+                                assert result.status == 403 and result.headers.get('cache-control') == 'no-store'
+                                assert json.loads(body) == {'detail':{'code':'HEALTH_NOT_ELIGIBLE'}}
+                                email_denied_response.append(hashlib.sha256(body).hexdigest())
+                                route.fulfill(response=result)
+                                return
                         route.continue_()
                     context.route('**/*', guard)
                     context.route_web_socket('**/*', lambda route: route.connect_to_server() if allowed(route.url, True) else route.close())
@@ -365,6 +414,8 @@ def run(args):
                     page.wait_for_function("() => {const t=document.querySelector('textarea');return t&&Object.keys(t).some(k=>k.startsWith('__reactFiber$'));}")
                     page.get_by_label('Source language').select_option('python'); page.locator('textarea').fill(SOURCE)
                     submit = page.locator('button[type=submit]')
+                    if args.reverify_email:
+                        expect(page.get_by_text('Email verification indicated. Access still needs server confirmation.', exact=True)).to_be_visible()
                     proof['stage'] = 'FAILED_SCAN'
                     with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as failed:
                         submit.click()
@@ -406,6 +457,55 @@ def run(args):
                     expect(page.locator('p').filter(has_text='Crash-Test Express à 49€.')).to_have_count(0)
                     expect(page.get_by_role('link', name='Continue to a verifiable audit from €19 excl. tax')).to_have_attribute('href', '/configure')
                     page.screenshot(path=str(output/'cached-success.png'), full_page=True, mask=[page.locator('textarea')])
+                    if args.reverify_email:
+                        proof['stage'] = 'EMAIL_PROOF_EXPIRED'
+                        published = command('inspect'); inspected.append(published)
+                        session_before = next(item for item in context.cookies() if item['name'] == '__Host-ab_session')
+                        email_before = next(item for item in context.cookies() if item['name'] == '__Host-ab_email')
+                        assert command('advance-email') == {'advanced_hours':13,'identity_and_retention_stable':True}
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as rejected:
+                            submit.click()
+                        assert rejected.value.status == 403 and len(email_denied_response) == 1
+                        expect(page.get_by_role('alert')).to_have_text('Please verify your access by email. This step does not guarantee access to the diagnostic.')
+                        expect(page.get_by_role('img', name=re.compile(r'^Score '))).to_have_count(0)
+                        expect(page.get_by_role('heading', name='Share your score', exact=True)).to_have_count(0)
+                        expect(page.get_by_role('button', name='Download the card', exact=True)).to_have_count(0)
+                        expect(page.locator('input[type=email]')).to_be_visible()
+                        expect(page.get_by_text('Email verification indicated. Access still needs server confirmation.', exact=True)).to_have_count(0)
+                        assert next(item for item in context.cookies() if item['name'] == '__Host-ab_email') == email_before
+                        page.wait_for_timeout(500)  # No automatic request following the authorization failure.
+                        assert len(dispatches) == 4
+                        assert len(session_posts) == len(email_requests) == 1
+                        page.screenshot(path=str(output/'reverification-required.png'), full_page=True,
+                            mask=[page.locator('textarea'), page.locator('input[type=email]')])
+                        proof['stage'] = 'REVERIFYING_SAME_SESSION'
+                        page.locator('input[type=email]').fill('fixture@example.invalid')
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/eligibility/email/request') as second_email:
+                            submit.click()
+                        assert second_email.value.status == 202
+                        assert len(session_posts) == 1 and len(email_requests) == 2
+                        link2 = command('link')['url']; parsed2 = urlsplit(link2)
+                        assert (parsed2.scheme, parsed2.netloc, parsed2.path) == ('https', urlsplit(site).netloc, '/api/eligibility/email/confirm')
+                        assert set(parse_qs(parsed2.query)) == {'token'} and not parsed2.fragment and link2 != link
+                        page.goto(link2, wait_until='domcontentloaded')
+                        expect(page).to_have_url(site+'/health-check?email=verified')
+                        session_after = next(item for item in context.cookies() if item['name'] == '__Host-ab_session')
+                        email_after = next(item for item in context.cookies() if item['name'] == '__Host-ab_email')
+                        assert session_after == session_before and email_after['value'] != email_before['value']
+                        page.wait_for_function("() => {const t=document.querySelector('textarea');return t&&Object.keys(t).some(k=>k.startsWith('__reactFiber$'));}")
+                        page.get_by_label('Source language').select_option('python'); page.locator('textarea').fill(SOURCE)
+                        proof['stage'] = 'RECOVERED_CACHE'
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as recovered:
+                            page.locator('button[type=submit]').click()
+                        assert recovered.value.status == 200 and recovered.value.body() == cached_body
+                        expect(page.get_by_role('img', name='Score 100/100', exact=True)).to_be_visible()
+                        expect(page.get_by_role('alert')).to_have_count(0)
+                        page.screenshot(path=str(output/'reverified-cache.png'), full_page=True, mask=[page.locator('textarea')])
+                        proof.update(session_cookie_exactly_preserved=True,email_proof_changed=True,
+                            fixture_clock_advanced_hours=13,expired_email_cookie_not_removed=True,
+                            identity_and_retention_stable=True,reverification_session_posts=1,
+                            reverification_email_requests=2,public_session_renewal_claimed=False,
+                            real_email_denied_response_sha256=email_denied_response[0])
                     if args.expired_result:
                         published = command('inspect'); inspected.append(published)
                         assert len(published['retention_windows']) == 1
@@ -425,22 +525,28 @@ def run(args):
                         expect(page.get_by_role('button', name='Download the card', exact=True)).to_have_count(0)
                         page.screenshot(path=str(output/'expired-result.png'), full_page=True, mask=[page.locator('textarea')])
                     final = command('inspect'); inspected.append(final)
-                    assert final['scans'] == 2 and final['grants'] == final['rows'] == final['messages'] == 1
+                    assert final['scans'] == 2 and final['grants'] == final['rows'] == 1
+                    assert final['messages'] == (2 if args.reverify_email else 1)
                     assert len(final['attempts']) == 1 and final['attempts'][0]['status'] == 'SUCCEEDED'
                     assert final['attempts'][0]['attempts'] == final['attempts'][0]['generation'] == 2
                     if args.expired_result:
                         assert len(final['retention_windows']) == 1 and final['retention_windows'][0]['state'] == 'EXPIRED'
                         assert {k:v for k,v in final['retention_windows'][0].items() if k != 'state'} == {
                             k:v for k,v in published['retention_windows'][0].items() if k != 'state'}
-                    expected_statuses = [503, 200, 410] if args.expired_result else ([503, 200, 200] if args.invalid_success else [503, 200])
-                    expected_dispatches = 4 if args.expired_result else 3
+                    if args.reverify_email:
+                        assert final['session_posts'] == 1 and final['email_requests'] == 2
+                        assert final['identity_and_retention_stable'] is True
+                        assert final['retention_windows'] == published['retention_windows']
+                        assert len(session_posts) == 1 and len(email_requests) == 2
+                    expected_statuses = [503, 200, 403, 200] if args.reverify_email else ([503, 200, 410] if args.expired_result else ([503, 200, 200] if args.invalid_success else [503, 200]))
+                    expected_dispatches = 5 if args.reverify_email else (4 if args.expired_result else 3)
                     assert len(dispatches) == expected_dispatches and len(set(dispatches)) == 1 and health_statuses == expected_statuses and not page_errors
                     proof.update(pass_=True, stage='COMPLETE', health_browser_statuses=health_statuses, dispatches=expected_dispatches,
                         real_failure_response_sha256=first_failure[0],
                         identical_request_hashes=True,
                         cached_response_sha256=hashlib.sha256(cached_body).hexdigest(), inspections=inspected,
                         session_cookie_secure_httponly=True, email_cookie_secure_httponly=True,
-                        captured_messages=1, browser_errors=page_errors, blocked_requests=len(blocked),
+                        captured_messages=2 if args.reverify_email else 1, browser_errors=page_errors, blocked_requests=len(blocked),
                         source_sha256=hashlib.sha256(SOURCE.encode()).hexdigest())
                     if args.invalid_success:
                         assert injected_response[0] != lost_response[0]
@@ -481,6 +587,7 @@ if __name__ == '__main__':
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--invalid-success', action='store_true', help='Inject malformed transport JSON after real persisted success')
     modes.add_argument('--expired-result', action='store_true', help='Observe expiry in the trusted fixture, restore clock, then verify real HTTP410')
+    modes.add_argument('--reverify-email', action='store_true', help='Advance email proof13h and reverify on the exact same session without new scan')
     parser.add_argument('--chrome', type=Path, default=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe'))
     args = parser.parse_args()
     backend_fixture(args) if args.backend_fixture else run(args)

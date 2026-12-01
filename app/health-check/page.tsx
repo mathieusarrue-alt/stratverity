@@ -7,6 +7,7 @@ import { useI18n } from "../i18n/I18nProvider";
 import styles from "./health-check.module.css";
 import { mapHealthFailureKey } from "./health-failure";
 import { parseHealthCheckResponse } from "./health-response";
+import { requestHealthEmailVerification } from "./health-verification";
 import type { HealthCheckResponse } from "./health-response";
 
 const FREE_ELIGIBILITY_ENABLED =
@@ -129,6 +130,7 @@ export default function HealthCheckPage() {
     () => false,
   );
   const [verificationSent, setVerificationSent] = useState(false);
+  const [reverificationRequired, setReverificationRequired] = useState(false);
   const [state, setState] = useState<ScanState>("idle");
   const [result, setResult] = useState<HealthCheckResponse | null>(null);
   const [error, setError] = useState("");
@@ -149,18 +151,7 @@ export default function HealthCheckPage() {
   }, [language]);
 
   const requestEmailVerification = async () => {
-    const session = await fetch("/api/eligibility/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    });
-    if (!session.ok) throw new Error(t("health.unknownError"));
-    const verification = await fetch("/api/eligibility/email/request", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    if (!verification.ok) throw new Error(t("health.unknownError"));
+    await requestHealthEmailVerification(reverificationRequired ? "reverify" : "initial", email);
     setVerificationSent(true);
     setState("idle");
   };
@@ -172,11 +163,11 @@ export default function HealthCheckPage() {
     setError("");
     setResult(null);
 
-    if (FREE_ELIGIBILITY_ENABLED && !emailVerified) {
+    if (FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired)) {
       try {
         await requestEmailVerification();
       } catch {
-        setError(t(mapHealthFailureKey(null)));
+        setError(t("health.verificationUnavailable"));
         setState("error");
       }
       return;
@@ -189,7 +180,13 @@ export default function HealthCheckPage() {
         body: JSON.stringify({ code, language }),
       });
       if (!resp.ok) {
-        setError(t(mapHealthFailureKey(resp.status)));
+        if (FREE_ELIGIBILITY_ENABLED && (resp.status === 401 || resp.status === 403)) {
+          setReverificationRequired(true);
+          setVerificationSent(false);
+          setError(t("health.reverificationRequired"));
+        } else {
+          setError(t(mapHealthFailureKey(resp.status)));
+        }
         setState("error");
         return;
       }
@@ -261,8 +258,9 @@ export default function HealthCheckPage() {
         <span className={styles.langBadge}>{pineBadge}</span>
       </div>
 
-      {FREE_ELIGIBILITY_ENABLED && !emailVerified && (
+      {FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired) && (
         <div className={styles.emailGate}>
+          {reverificationRequired ? <p role="status">{t("health.reverificationRequired")}</p> : null}
           <label htmlFor="health-email">{t("health.email")}</label>
           <input
             id="health-email"
@@ -272,12 +270,12 @@ export default function HealthCheckPage() {
             placeholder={t("health.emailPlaceholder")}
             required
           />
-          {verificationSent ? <p role="status">{t("health.verifySent")}</p> : null}
+          {verificationSent ? <p role="status">{t("health.verificationRequested")}</p> : null}
         </div>
       )}
-      {FREE_ELIGIBILITY_ENABLED && emailVerified && (
+      {FREE_ELIGIBILITY_ENABLED && emailVerified && !reverificationRequired && (
         <p className={styles.verifiedNotice} role="status">
-          {t("health.emailVerified")}
+          {t("health.verificationReturn")}
         </p>
       )}
 
@@ -300,13 +298,13 @@ export default function HealthCheckPage() {
             disabled={
               !isReady ||
               state === "scanning" ||
-              (FREE_ELIGIBILITY_ENABLED && !emailVerified && !email)
+              (FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired) && !email)
             }
             className={styles.scanButton}
           >
             {state === "scanning"
               ? t("health.scanning")
-              : FREE_ELIGIBILITY_ENABLED && !emailVerified
+              : FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired)
                 ? t("health.verify")
                 : t("health.scan")}
           </button>

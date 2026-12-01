@@ -51,7 +51,8 @@ test('Actual submit handler ignores hostile 410 bodies, clears old scores and ne
   const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor;
   const handler=new AsyncFunction('event','isReady','setState','setError','setResult',
     'FREE_ELIGIBILITY_ENABLED','emailVerified','requestEmailVerification','fetch',
-    't','mapHealthFailureKey','code','language','parseHealthCheckResponse',match[1]);
+    't','mapHealthFailureKey','code','language','parseHealthCheckResponse',
+    'reverificationRequired','setReverificationRequired','setVerificationSent',match[1]);
   for(const locale of Object.keys(messages)){
     const calls=[];let result={score:99};let error;let state;let bodyReads=0;
     const translate=key=>messages[locale][key]??messages.en[key]??messages.fr[key]??key;
@@ -64,7 +65,8 @@ test('Actual submit handler ignores hostile 410 bodies, clears old scores and ne
           json(){bodyReads++;throw new Error('<script>secret diagnostic</script>');},
           text(){bodyReads++;return 'Free retry available: secret diagnostic';}};
       },translate,mapHealthFailureKey,'synthetic source text','python',
-      ()=>{assert.fail('an expired result must never reach the score decoder');});
+      ()=>{assert.fail('an expired result must never reach the score decoder');},false,
+      ()=>assert.fail('410 must not offer reverification'),()=>assert.fail('410 must not offer a new email'));
     await Promise.resolve();
     assert.deepEqual(calls,['preventDefault','clear','fetch']);
     assert.equal(bodyReads,0);assert.equal(result,null);assert.equal(state,'error');
@@ -75,8 +77,9 @@ test('Actual submit handler ignores hostile 410 bodies, clears old scores and ne
 test('Health UI rejects raw diagnostic text and clears previous results before requests',()=>{
   const source=readFileSync(new URL('../app/health-check/page.tsx',import.meta.url),'utf8');
   assert.doesNotMatch(source,/err\.message|detail\??\.message|HTTP \$\{resp\.status\}/);
-  assert.match(source,/if \(!resp\.ok\)\s*\{\s*setError\(t\(mapHealthFailureKey\(resp\.status\)\)\);\s*setState\("error"\);\s*return;/);
-  assert.equal((source.match(/setError\(t\(mapHealthFailureKey\(null\)\)\)/g)??[]).length,2);
+  assert.match(source,/if \(!resp\.ok\)\s*\{[\s\S]*?setError\(t\(mapHealthFailureKey\(resp\.status\)\)\);\s*\}\s*setState\("error"\);\s*return;/);
+  assert.equal((source.match(/setError\(t\(mapHealthFailureKey\(null\)\)\)/g)??[]).length,1);
+  assert.match(source,/catch\s*\{\s*setError\(t\("health.verificationUnavailable"\)\)/);
   assert.ok(source.indexOf('setResult(null)')<source.indexOf('await requestEmailVerification()'));
   assert.ok(source.indexOf('setResult(null)')<source.indexOf('await fetch("/api/health-check"'));
 });
