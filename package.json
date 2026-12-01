@@ -15,7 +15,8 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit --incremental false && tsc --noEmit --incremental false -p tsconfig.worker.json",
     "db:generate": "drizzle-kit generate",
-    "db:generate:health": "drizzle-kit generate --config=drizzle.health.config.ts"
+    "db:generate:health": "drizzle-kit generate --config=drizzle.health.config.ts",
+    "db:generate:retention": "drizzle-kit generate --config=drizzle.retention.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.4",

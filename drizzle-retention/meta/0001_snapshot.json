@@ -1,0 +1,188 @@
+{
+  "id": "5f17474e-2c36-478c-85a3-a6dbe5777fa7",
+  "prevId": "dcde4055-aeac-4dae-88b4-dbeb5a93a1ff",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "report_retention_policy": {
+      "name": "report_retention_policy",
+      "columns": {
+        "singleton": {
+          "name": "singleton",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "policy_version": {
+          "name": "policy_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "activated_at": {
+          "name": "activated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "duration_seconds": {
+          "name": "duration_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "report_retention_policy_policy_version_unique": {
+          "name": "report_retention_policy_policy_version_unique",
+          "columns": [
+            "policy_version"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "retention_singleton": {
+          "name": "retention_singleton",
+          "value": "\"report_retention_policy\".\"singleton\" = 1"
+        },
+        "retention_duration": {
+          "name": "retention_duration",
+          "value": "\"report_retention_policy\".\"duration_seconds\" = 2592000"
+        },
+        "retention_version": {
+          "name": "retention_version",
+          "value": "length(\"report_retention_policy\".\"policy_version\") BETWEEN 1 AND 128"
+        }
+      }
+    },
+    "report_retention_windows": {
+      "name": "report_retention_windows",
+      "columns": {
+        "job_id": {
+          "name": "job_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "checkout_attempt_id": {
+          "name": "checkout_attempt_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "identity_sha": {
+          "name": "identity_sha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "policy_version": {
+          "name": "policy_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reserved_at": {
+          "name": "reserved_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "first_available_at": {
+          "name": "first_available_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "report_sha": {
+          "name": "report_sha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "report_ids_sha": {
+          "name": "report_ids_sha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "report_retention_windows_checkout_attempt_id_unique": {
+          "name": "report_retention_windows_checkout_attempt_id_unique",
+          "columns": [
+            "checkout_attempt_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "report_retention_windows_policy_version_report_retention_policy_policy_version_fk": {
+          "name": "report_retention_windows_policy_version_report_retention_policy_policy_version_fk",
+          "tableFrom": "report_retention_windows",
+          "columnsFrom": [
+            "policy_version"
+          ],
+          "tableTo": "report_retention_policy",
+          "columnsTo": [
+            "policy_version"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "retention_identity_sha": {
+          "name": "retention_identity_sha",
+          "value": "length(\"report_retention_windows\".\"identity_sha\") = 64 AND \"report_retention_windows\".\"identity_sha\" NOT GLOB '*[^0-9a-f]*'"
+        },
+        "retention_window_state": {
+          "name": "retention_window_state",
+          "value": "(\"report_retention_windows\".\"state\" = 'PENDING' AND \"report_retention_windows\".\"first_available_at\" IS NULL AND \"report_retention_windows\".\"expires_at\" IS NULL AND \"report_retention_windows\".\"report_sha\" IS NULL AND \"report_retention_windows\".\"report_ids_sha\" IS NULL) OR (\"report_retention_windows\".\"state\" = 'PUBLISHED' AND \"report_retention_windows\".\"first_available_at\" IS NOT NULL AND \"report_retention_windows\".\"expires_at\" IS NOT NULL AND \"report_retention_windows\".\"report_sha\" IS NOT NULL AND \"report_retention_windows\".\"report_ids_sha\" IS NOT NULL AND length(\"report_retention_windows\".\"report_sha\") = 64 AND \"report_retention_windows\".\"report_sha\" NOT GLOB '*[^0-9a-f]*' AND length(\"report_retention_windows\".\"report_ids_sha\") = 64 AND \"report_retention_windows\".\"report_ids_sha\" NOT GLOB '*[^0-9a-f]*')"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

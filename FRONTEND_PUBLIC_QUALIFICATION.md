@@ -896,3 +896,26 @@ Le backend est publié en branches de revue distinctes dans
 Lire son README sur la dernière branche de qualification et chaque guide
 de périmètre avant fusion. Les branches sont empilées, pas des déploiements.
 Main reste inchangé pour ne pas déclencher automatiquement l'hébergement.
+
+## 1 décembre 2026 — schéma backend-only de conservation prospective
+
+Branche `codex/report-retention-web-20261201`, sans déploiement ni modification
+du schéma D1 du site. `db/report-retention.ts` + configuration Drizzle séparée
+génèrent uniquement deux tables SQLite et une migration custom d'immutabilité.
+Commande explicite `npm run db:generate:retention` ; la générer n'applique aucune
+base. Seconde génération effectivement exécutée : aucun changement de schéma.
+
+Les SQL sont copiés exactement dans le backend :
+- 0000_bouncy_domino.sql → storage/migrations/001_report_retention.sql,
+  SHA256 `86fef9732715007e7bff4cb643f4431ca09a04f09c223c5d954743dae579ccbe` ;
+- 0001_retention_immutable.sql → storage/migrations/002_report_retention_immutable.sql,
+  SHA256 `afa73feac2ddb6118561e2db48775e2e75efc7f3ce4b76b8213fd4a5a531a1b0`.
+
+Le backend en branche homonyme implémente l'accès privé pendant30joursUTC depuis
+première disponibilité, web-only/injection explicite. Pas d'initialisation au
+téléchargement ni de prolongation ; les archives antérieures restent intactes.
+Ce n'est PAS une purge physique des codes/rapports/backups, ni une activation de
+la rétention sur le service de production. Pas de nouvel affichage client dans
+ce lot : l'alignement UX avec la politique effectivement déployée reste une porte.
+Types DOM/Worker, build et **120 tests frontend PASS** rejoués le1décembre.
+Versions de dépendances, tarifs, paiements et traduction des moteurs inchangés.

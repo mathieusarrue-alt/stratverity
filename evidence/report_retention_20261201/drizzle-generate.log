@@ -1,0 +1,15 @@
+
+> backtestproof-frontend@0.1.0 db:generate:retention
+> drizzle-kit generate --config=drizzle.retention.config.ts
+
+Reading config file 'C:\Users\mathi\Documents\Codex\stratverity-publication-20261111\front\drizzle.retention.config.ts'
+2 tables
+report_retention_policy 4 columns 1 indexes 0 fks
+report_retention_windows 10 columns 1 indexes 1 fks
+
+No schema changes, nothing to migrate 😴
+npm notice
+npm notice New major version of npm available! 11.16.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

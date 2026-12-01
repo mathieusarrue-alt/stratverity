@@ -1,3 +1,10 @@
 # Backend-only generated Health schema: preserve generator bytes on Windows.
 /drizzle-health/*.sql -text
 /drizzle-health/meta/*.json -text
+
+# Backend-only prospective report retention; byte-identical backend migration.
+/drizzle-retention/*.sql -text
+/drizzle-retention/meta/*.json -text
+
+# Preserve raw build route-table padding; this is evidence, not source style.
+/evidence/report_retention_20261201/*.log -text -whitespace
