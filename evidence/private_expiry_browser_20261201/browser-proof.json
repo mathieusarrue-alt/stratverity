@@ -1,0 +1,340 @@
+{
+  "schema": "private-integrated-browser@1",
+  "authorization": false,
+  "pass_": true,
+  "fixture_only": true,
+  "external_browser_requests_allowed": false,
+  "env_files_loaded": false,
+  "real_provider": false,
+  "native_auth_qualified": false,
+  "broker_parity": false,
+  "physical_quotas_qualified": false,
+  "mode": "expired-result",
+  "synthetic_executor": true,
+  "docker_witness_qualified": false,
+  "auth_expiry_real_clock": true,
+  "server_clock_historical": true,
+  "operations": [
+    [
+      "source",
+      200
+    ],
+    [
+      "freeze",
+      200
+    ],
+    [
+      "quote",
+      200
+    ],
+    [
+      "checkout",
+      201
+    ],
+    [
+      "status",
+      200
+    ],
+    [
+      "report",
+      404
+    ],
+    [
+      "status",
+      200
+    ],
+    [
+      "report",
+      200
+    ],
+    [
+      "status",
+      200
+    ],
+    [
+      "status",
+      200
+    ],
+    [
+      "report",
+      404
+    ]
+  ],
+  "lost_response_after_attach": true,
+  "retry_same_attempt_key_body_quote_session": true,
+  "provider_calls": 0,
+  "docker_runs": 0,
+  "source_sha256": "b4c5b66b347a5a697f1051d25d1aa2ba6b233abd43276091f9fa9437db0f0630",
+  "pending": {
+    "checkout_status": "CHECKOUT_CREATED",
+    "job_status": null,
+    "delivery_status": null,
+    "report_ready": false,
+    "report_access_status": "UNAVAILABLE",
+    "authorization": false
+  },
+  "ready_status": {
+    "checkout_status": "PAID_PENDING_PROVISIONING",
+    "job_status": "SUCCEEDED",
+    "delivery_status": "DELIVERED",
+    "report_ready": true,
+    "report_access_status": "AVAILABLE",
+    "authorization": false
+  },
+  "controller_exit": 0,
+  "instant_price_before_fetch": "DEVIS INSTANTAN\u00c9\n19\u00a0\u20ac au total",
+  "blocked_external": 1,
+  "browser_errors": [],
+  "cache_metadata_only": true,
+  "pinned_return_template_used": true,
+  "backend_proof_sha256": "27214a74dbf8076b49250efcfd1d995bf738741dd412c52fc1208a22e776b0e3",
+  "checkout_dispatches": 2,
+  "browser_checkout_responses": 1,
+  "checkouts": [
+    {
+      "attempt": "b220070d-1264-4a1d-8094-714439c05d24",
+      "key_sha256": "6f6f2ab5944b1f26fbc925fbf00605f09b0d90de73eb1265e9207decbdefc2b9",
+      "request_sha256": "93d522ae4076e3729272e1eb07164678f5c364caf86bc847c985e50f1f5f6a22",
+      "quote_sha256": "33b665c0b3b6bf8476ba8982771bf1fb3df4a18fbb62e5bc6d1e3c7fdf0df2cc",
+      "session": "cs_test_fake001",
+      "response_sha256": "8a426b0bc8ece483ddb0f6d7e64838937d931d6a2b52e2de67987cf70319281d"
+    },
+    {
+      "attempt": "b220070d-1264-4a1d-8094-714439c05d24",
+      "key_sha256": "6f6f2ab5944b1f26fbc925fbf00605f09b0d90de73eb1265e9207decbdefc2b9",
+      "request_sha256": "93d522ae4076e3729272e1eb07164678f5c364caf86bc847c985e50f1f5f6a22",
+      "quote_sha256": "33b665c0b3b6bf8476ba8982771bf1fb3df4a18fbb62e5bc6d1e3c7fdf0df2cc",
+      "session": "cs_test_fake001",
+      "response_sha256": "8a426b0bc8ece483ddb0f6d7e64838937d931d6a2b52e2de67987cf70319281d"
+    }
+  ],
+  "browser_origins": [
+    "http://127.0.0.1:52731",
+    "http://127.0.0.1:52736"
+  ],
+  "browser_direct_backend_allowed": false,
+  "auth_fixture_pinned_before_import": true,
+  "browser_cleanup_on_assertion": true,
+  "download": {
+    "bytes": 10278,
+    "sha256": "51bf88936c3072fb3a0491ada0255b61c10398a91545f6d7bff40e5cdb951122",
+    "filename": "stratverity-audit.html",
+    "headers": {
+      "content-type": "application/octet-stream",
+      "content-disposition": "attachment; filename=\"stratverity-audit.html\"",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "x-robots-tag": "noindex, nofollow",
+      "content-security-policy": "default-src 'none'; sandbox; base-uri 'none'; frame-ancestors 'none'"
+    },
+    "pending_refusal": {
+      "status": 404,
+      "error": "PRIVATE_AUDIT_REQUEST_REFUSED",
+      "cache_control": "no-store"
+    }
+  },
+  "public_legacy_get_confinement_qualified": false,
+  "expired_loads": [
+    {
+      "locale": "fr",
+      "status_requests": 1,
+      "no_additional_poll_after_ms": 3100,
+      "status": 200,
+      "cache_control": "no-store",
+      "body": {
+        "checkout_status": "PAID_PENDING_PROVISIONING",
+        "job_status": "SUCCEEDED",
+        "delivery_status": "DELIVERED",
+        "report_ready": false,
+        "report_access_status": "EXPIRED",
+        "authorization": false
+      }
+    },
+    {
+      "locale": "en",
+      "status_requests": 1,
+      "no_additional_poll_after_ms": 3100,
+      "status": 200,
+      "cache_control": "no-store",
+      "body": {
+        "checkout_status": "PAID_PENDING_PROVISIONING",
+        "job_status": "SUCCEEDED",
+        "delivery_status": "DELIVERED",
+        "report_ready": false,
+        "report_access_status": "EXPIRED",
+        "authorization": false
+      }
+    }
+  ],
+  "expired_status_requests": 2,
+  "expired_download_refusal": {
+    "status": 404,
+    "error": "PRIVATE_AUDIT_REQUEST_REFUSED",
+    "cache_control": "no-store"
+  },
+  "browser_clock_initial": "2026-12-01T12:31:00.377263+00:00",
+  "server_clock_advanced_to_expiry": true,
+  "public_auth_renewal_claimed": false,
+  "catalogue_calls": 1,
+  "gateway_calls": 1,
+  "executor_calls": 1,
+  "simulated_email_roles": [],
+  "logical_snapshot_stable": true,
+  "report_access_status": "EXPIRED",
+  "source_executed": false,
+  "physical_purge": false,
+  "input_pins_stable": true,
+  "input_pins": [
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\private-audit-client.ts",
+      "name": "private-audit-client.ts",
+      "sha256": "9dc648f15a0e585232c75167c184b82f27c5a0c12e9225e06db50d44b9bc1977"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\private-audit-flow.ts",
+      "name": "private-audit-flow.ts",
+      "sha256": "ab02db83db9e9e1745093f43daa6d68768ab4f463ae395169984f4b382708c45"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\api\\private-audit\\bridge.ts",
+      "name": "bridge.ts",
+      "sha256": "c1c4dad60ceeef561142cdda82f896b98cdd60bf79a7ae87d13375cafa5bd961"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\api\\private-audit\\[attempt]\\[operation]\\route.ts",
+      "name": "route.ts",
+      "sha256": "d4dc008c96e02e269bf4db19ab10e8610846c7100d0f43550c8b6dd1f0e94733"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\page.tsx",
+      "name": "page.tsx",
+      "sha256": "7e05fe925bc16312a4271cb4f312dc011a92a13de1fd31ad100098b67d0319c7"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\private-success\\page.tsx",
+      "name": "page.tsx",
+      "sha256": "df7abd6f03d9c727813a6a0266b8e379e1bcaeecfc383578e13bf763028fabe2"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\private-success\\layout.tsx",
+      "name": "layout.tsx",
+      "sha256": "8ac51638b661ee1331a3b3a200c3ae27b06507199b6c64166147b197ebc24f36"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\private-audit-checkout-panel.tsx",
+      "name": "private-audit-checkout-panel.tsx",
+      "sha256": "b10dbcb086d136cc55fc28707b23001859c14299398713b7594266b06f384683"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\vite.config.ts",
+      "name": "vite.config.ts",
+      "sha256": "059d6dcd0c8671777a23af5310f20687843fa8d3b6aa9a38bb7577717a76c7a0"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\tests\\private-audit-ui-browser.py",
+      "name": "private-audit-ui-browser.py",
+      "sha256": "9fbe428aa335c46714bfb80fc545bdd584a949f5c9a61bd48ab5115a6048f4c6"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\configure\\private-report-download.tsx",
+      "name": "private-report-download.tsx",
+      "sha256": "9622f1583f61adbc753370526b3d023fc2f9b2d4f4e5e44c87a0afb5d13ca483"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\worker\\index.ts",
+      "name": "index.ts",
+      "sha256": "af82249324bf0593a13bde5569ff448d7e1b166cd454ae88e30fcc9becf57767"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\tests\\private-audit-integrated-browser.py",
+      "name": "private-audit-integrated-browser.py",
+      "sha256": "d040379d9100aa198827dce3d2b3f61605acceecaaa2c0fbb6df41b24e601c46"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\front\\app\\i18n\\I18nProvider.tsx",
+      "name": "I18nProvider.tsx",
+      "sha256": "56ea7c16e2aceee9781bd2884bb477a9405d78bdf17c470b2136acc3db2f2544"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\scripts\\gpt_private_http_docker_rehearsal.py",
+      "name": "gpt_private_http_docker_rehearsal.py",
+      "sha256": "5c3d4f5b3c2877dfd541b4f016c50738a7d26151cc027855e496c3290f2eb1ef"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Claude\\Projects\\trading\\SAAS_AUDIT_BACKTEST\\evidence\\CURRENT_FIVE_TF_20261201T1232Z\\verification.json",
+      "name": "verification.json",
+      "sha256": "4c28ed78eb6672eeafbc28bbabbbd42274936d76c8d9bce5ed24298efcf3ccde"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Claude\\Projects\\trading\\SAAS_AUDIT_BACKTEST\\evidence\\CURRENT_FIVE_TF_20261201T1232Z\\snapshots\\BINANCE_BTCUSDT\\15m.csv.gz",
+      "name": "15m.csv.gz",
+      "sha256": "be6d13ff946e97f57c100e140446eb89bf0d05e07243320b9fc340461db0677b"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Claude\\Projects\\trading\\SAAS_AUDIT_BACKTEST\\evidence\\CURRENT_FIVE_TF_20261201T1232Z\\snapshots\\BINANCE_BTCUSDT\\15m.csv.gz.source.json",
+      "name": "15m.csv.gz.source.json",
+      "sha256": "8ee5741008a31a625221d1bf2bb702c114cb5272722b3f45cec7369be4f585b6"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Claude\\Projects\\trading\\SAAS_AUDIT_BACKTEST\\evidence\\CURRENT_FIVE_TF_20261201T1232Z\\BTCUSDT_15m_second.json",
+      "name": "BTCUSDT_15m_second.json",
+      "sha256": "dbe002e5d7ef2ca84bea4a6bde818d66377ca53b67aeb69262ad1ff6fe263f44"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\api\\private_audit_intake_http.py",
+      "name": "private_audit_intake_http.py",
+      "sha256": "b8370a92e1cc10db21627c9e7c04974cce6fa6a5e6a84b995d6000f9fd8a8d97"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\provisioning\\private_audit_composition.py",
+      "name": "private_audit_composition.py",
+      "sha256": "12878976d1ce625cf92bf0a0e5728979c45e5ae7b8df5afa82bef6d4d3d90332"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\provisioning\\private_audit_status.py",
+      "name": "private_audit_status.py",
+      "sha256": "ef369cb247a75e81a92115ebc2865bc10f0a7b5571ef3829ca513a5b0bc759af"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\delivery\\auto_pipeline.py",
+      "name": "auto_pipeline.py",
+      "sha256": "18f4fe3c5b96626030df2b6946f05812d6b1f1abc585bdb4d25c0835dc3e53cd"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\scripts\\gpt_private_expiry_rehearsal.py",
+      "name": "gpt_private_expiry_rehearsal.py",
+      "sha256": "e1a6566c51e413f8a0a57d6ea8d84daf1d8f07c3f49cd71aed9b2e99ba4f94a8"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\storage\\report_retention.py",
+      "name": "report_retention.py",
+      "sha256": "668602bfeb02ead0df8a3e7a7678f22314b314a688ceab0e50630d66ea83780c"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\delivery\\job_queue.py",
+      "name": "job_queue.py",
+      "sha256": "45495fc9b537196b261e3c70a948c5214975593766fa2cb7084cf507d35b8b85"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\delivery\\paid_job_consumer.py",
+      "name": "paid_job_consumer.py",
+      "sha256": "d22ddf6644831d64a0b2a7421164cb8ec069b332b1c0e3ab9973273350b42972"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\delivery\\engine_delivery.py",
+      "name": "engine_delivery.py",
+      "sha256": "d7654c46cc9eec7bf8cfac17f7011f3bdb41f1c4689dbb938a2dba4561db4b49"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\storage\\migrations\\001_report_retention.sql",
+      "name": "001_report_retention.sql",
+      "sha256": "86fef9732715007e7bff4cb643f4431ca09a04f09c223c5d954743dae579ccbe"
+    },
+    {
+      "path": "C:\\Users\\mathi\\Documents\\Codex\\stratverity-publication-20261111\\back\\backend\\audit_app\\storage\\migrations\\002_report_retention_immutable.sql",
+      "name": "002_report_retention_immutable.sql",
+      "sha256": "afa73feac2ddb6118561e2db48775e2e75efc7f3ce4b76b8213fd4a5a531a1b0"
+    }
+  ]
+}

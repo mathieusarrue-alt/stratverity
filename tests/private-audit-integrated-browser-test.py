@@ -2,16 +2,110 @@
 from contextlib import ExitStack
 import hashlib
 import importlib.util
+import inspect
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 spec=importlib.util.spec_from_file_location("integrated_browser",Path(__file__).with_name("private-audit-integrated-browser.py"))
 driver=importlib.util.module_from_spec(spec);spec.loader.exec_module(driver)
 
 
 class HarnessChecks(unittest.TestCase):
+    def test_expiry_module_selection_is_explicit_and_default_stays_docker(self):
+        self.assertEqual(driver.controller_module(),'scripts.gpt_private_http_docker_rehearsal')
+        self.assertEqual(driver.controller_module(True),'scripts.gpt_private_expiry_rehearsal')
+        for value in [None,0,1,'true',[],{}]:
+            with self.subTest(value=value),self.assertRaises(ValueError):driver.controller_module(value)
+
+    def test_expiry_readiness_requires_matching_mode_without_changing_legacy(self):
+        site='http://127.0.0.1:41000'
+        ready={'ready':True,'site':site,'upstream':'http://127.0.0.1:41001'}
+        driver.validate_ready(ready,site)
+        for mode in [None,'docker','EXPIRED-RESULT',True]:
+            with self.subTest(mode=mode),self.assertRaises(ValueError):
+                driver.validate_ready({**ready,'mode':mode},site,True)
+        driver.validate_ready({**ready,'mode':'expired-result'},site,True)
+        for change in [{'ready':1},{'site':'https://external.invalid'},{'upstream':[]},
+                       {'upstream':'http://localhost:41001'},{'upstream':'http://127.0.0.1:41001/x'}]:
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                driver.validate_ready({**ready,'mode':'expired-result',**change},site,True)
+
+    def test_expire_command_cannot_reach_the_docker_controller_and_advance_is_always_refused(self):
+        for expired in [False,True]:
+            controller=driver.Controller.__new__(driver.Controller)
+            controller.expired_result=expired;controller.stopped=False
+            controller.process=SimpleNamespace(stdin=io.StringIO())
+            controller.response=lambda timeout: {'fixture_response':True}
+            for command in ['advance','EXPIRE','expire\nstop','unknown']:
+                with self.subTest(mode=expired,command=command),self.assertRaises(ValueError):controller.command(command)
+            self.assertEqual(controller.process.stdin.getvalue(),'')
+            if expired:
+                self.assertEqual(controller.command('expire'),{'fixture_response':True})
+                self.assertEqual(json.loads(controller.process.stdin.getvalue()),{'command':'expire'})
+            else:
+                with self.assertRaises(ValueError):controller.command('expire')
+                self.assertEqual(controller.process.stdin.getvalue(),'')
+
+    def expiry_finish(self):
+        return {'schema':'private-expiry-rehearsal@1','authorization':False,'docker_runs':0,
+            'catalogue_calls':1,'gateway_calls':1,'executor_calls':1,'simulated_email_roles':[],
+            'input_hashes_stable':True,'logical_snapshot_stable':True,'report_access_status':'EXPIRED',
+            'source_executed':False,'physical_purge':False,'report_sha256':'a'*64}
+
+    def test_expiry_finish_requires_all_counts_snapshot_and_no_execution_or_mail_claim(self):
+        proof=self.expiry_finish();before=json.loads(json.dumps(proof));driver.validate_finish(proof,True)
+        self.assertEqual(proof,before)
+        for key in proof:
+            for bad in [None,{},'hostile']:
+                with self.subTest(key=key,bad=bad),self.assertRaises(ValueError):
+                    driver.validate_finish({**proof,key:bad},True)
+        for key,value in [('docker_runs',1),('executor_calls',2),('catalogue_calls',0),('gateway_calls',True),
+            ('simulated_email_roles',['customer']),('report_access_status','UNAVAILABLE'),
+            ('source_executed',True),('physical_purge',True),('logical_snapshot_stable',False)]:
+            with self.subTest(key=key),self.assertRaises(ValueError):driver.validate_finish({**proof,key:value},True)
+
+    def test_docker_and_expiry_proofs_are_not_interchangeable(self):
+        legacy={'docker_runs':1,'gateway_calls':1,'input_hashes_stable':True}
+        driver.validate_finish(legacy)
+        with self.assertRaises(ValueError):driver.validate_finish(legacy,True)
+        with self.assertRaises(ValueError):driver.validate_finish(self.expiry_finish())
+
+    def test_expired_status_observation_requires_real_closed_http_contract_and_no_extra_fields(self):
+        status={'authorization':False,'checkout_status':'PAID_PENDING_PROVISIONING','job_status':'SUCCEEDED',
+            'delivery_status':'DELIVERED','report_ready':False,'report_access_status':'EXPIRED'}
+        observed=driver.expired_status_observation(200,'no-store',status)
+        self.assertEqual(observed,{'status':200,'cache_control':'no-store','body':status})
+        for code,cache,value in [(404,'no-store',status),(True,'no-store',status),(200,'public',status),
+            (200,'no-store',{**status,'source':'never-export'}),(200,'no-store',{**status,'report_ready':0}),
+            (200,'no-store',{**status,'authorization':0}),(200,'no-store',{**status,'report_access_status':['EXPIRED']})]:
+            with self.subTest(code=code,cache=cache,value=value),self.assertRaises(ValueError):
+                driver.expired_status_observation(code,cache,value)
+        for field in status:
+            bad=dict(status);del bad[field]
+            with self.subTest(field=field),self.assertRaises(ValueError):driver.expired_status_observation(200,'no-store',bad)
+
+    def test_expiry_browser_order_is_real_ready_then_expiry_two_distinct_loads_then_finish(self):
+        source=inspect.getsource(driver.run)
+        self.assertLess(source.index('ready_status=dict(statuses[-1])'),source.index("controller.command('expire')"))
+        self.assertLess(source.index("controller.command('expire')"),source.index('page.reload',source.index("controller.command('expire')")))
+        self.assertLess(source.index('expired_report=report_refusal(page)'),source.index('controller.command("finish")'))
+        self.assertIn("for locale,message in [('fr'",source)
+        self.assertIn("('en','The access period",source)
+        self.assertIn('page.wait_for_timeout(3100)',source)
+        self.assertIn('len(statuses) == start+1',source)
+        self.assertIn('expired_status_requests=2',source)
+        self.assertIn('[404,200,404]',source)
+        self.assertEqual(source.count('route.fulfill('),1) # Only historical checkout loss/retry.
+        self.assertIn('context.route("**/api/private-audit/*/checkout",checkout)',source)
+        self.assertNotIn('**/status',source);self.assertNotIn('**/report',source)
+        provider=(driver.ROOT/'app/i18n/I18nProvider.tsx').read_text(encoding='utf8')
+        self.assertIn('localStorage.getItem("sv-lang")',provider)
+        self.assertIn("localStorage.setItem('sv-lang',locale)",source)
+
     def test_only_exact_site_and_fake_auth_http_origins(self):
         site,auth="http://127.0.0.1:41000","http://127.0.0.1:41001"
         for url in [site+"/configure",auth+"/auth/v1/user"]:
