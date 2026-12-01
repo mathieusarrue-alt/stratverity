@@ -6,6 +6,11 @@ import {parseHealthCheckResponse} from '../app/health-check/health-response.ts';
 
 const source=readFileSync(new URL('../app/health-check/page.tsx',import.meta.url),'utf8');
 
+test('Pine language selection is a static scan label, not a compilation or version verdict',()=>{
+  assert.match(source,/if \(language === "pinescript"\) return "Pine Script static code scan"/);
+  assert.doesNotMatch(source,/Verified Pine Script|v5 ready/);
+});
+
 test('Health audit description distinguishes a code diagnostic from a backtest in FR/EN',()=>{
   assert.equal(messages.fr['health.auditDescription'],'Ce diagnostic de code n’est pas un backtest. Choisissez un périmètre d’audit pour consulter les analyses disponibles.');
   assert.equal(messages.en['health.auditDescription'],'This code diagnostic is not a backtest. Choose an audit scope to see the available analyses.');

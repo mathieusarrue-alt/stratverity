@@ -144,7 +144,7 @@ export default function HealthCheckPage() {
   };
 
   const pineBadge = useMemo(() => {
-    if (language === "pinescript") return "Verified Pine Script · v5 ready";
+    if (language === "pinescript") return "Pine Script static code scan";
     if (language === "python") return "Python strategy scan";
     if (language === "mql5") return "MQL5 Expert scan";
     return "MQL4 Expert scan";
