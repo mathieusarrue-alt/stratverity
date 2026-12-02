@@ -1,0 +1,85 @@
+{
+  "schema": "health-lifecycle-browser@1",
+  "pass_": false,
+  "fixture_only": true,
+  "authorization": false,
+  "real_provider": false,
+  "production_activated": false,
+  "submitted_code_executed": false,
+  "env_files_loaded": false,
+  "eligibility_fixture": true,
+  "lifecycle_fixture": true,
+  "os_ca_modified": false,
+  "mode": "stale-response",
+  "fault_injected": false,
+  "stage": "HOLDING_REAL_CACHED_REPLY",
+  "edit_hides_result": true,
+  "failure_type": "AssertionError",
+  "health_browser_statuses": [
+    503,
+    200
+  ],
+  "inspections": [
+    {
+      "scans": 1,
+      "grants": 1,
+      "rows": 1,
+      "messages": 1,
+      "attempts": [
+        {
+          "status": "FAILED_TECHNICAL",
+          "attempts": 1,
+          "generation": 1,
+          "result_sha": null
+        }
+      ]
+    },
+    {
+      "scans": 2,
+      "grants": 1,
+      "rows": 1,
+      "messages": 1,
+      "attempts": [
+        {
+          "status": "SUCCEEDED",
+          "attempts": 2,
+          "generation": 2,
+          "result_sha": "31a37710b63c8e7b539f3a1b6584ebc3decdd8c9fe7ab850f85c2aa0d56f20cb"
+        }
+      ]
+    }
+  ],
+  "owned_process_exit_codes": {
+    "frontend": 0,
+    "backend": 0
+  },
+  "input_pins_stable": true,
+  "input_pins": {
+    "front/tests\\health-lifecycle-browser.py": "ac68583fd9775cc3b85a4a37e1f6721431ac3ca67902f347ba53b76a3bebf4b2",
+    "front/tests\\health-unavailable-browser.py": "26a30b5ef21748ba79398d92f97fe6a123f1f7fb138ce6c63b1729956c24224f",
+    "front/app\\health-check\\page.tsx": "dfa2f364a49bb0f7a6a424459ae4603eb948bcd1ad0bdcc3600de988ad58c768",
+    "front/app\\health-check\\health-failure.ts": "f157110300ca59b26c7e174d494fae1259896e7fdaefe7f0ee3e56b93004691d",
+    "front/app\\health-check\\health-response.ts": "fe657cafd55ea7b77e2dde7b0e6de786846b204d0db28109da0af55133cfd2b8",
+    "front/app\\health-check\\health-verification.ts": "4c2a35a8b4b944507285fb18323a8df0f61224d3e2f8fbb25e710f3db3646108",
+    "front/app\\api\\health-check\\route.ts": "f327c77a799c2f4f14f6481864d010ec3dadd7474ff445c2883d81a6bfdd2b40",
+    "front/app\\api\\eligibility\\proxy.ts": "f28114b5f8176afb33af72859c63ad98e98cbe6fa4ebfea55cc7e0a61c14749a",
+    "front/app\\api\\eligibility\\session\\route.ts": "347b5872eb1a866e92ea1c45dbb2e129df357a7d4c48824bc5052818fd8e13d5",
+    "front/app\\api\\eligibility\\email\\request\\route.ts": "3fef2e8e80ab1a315316760baec3be70ed3f58e42f7baa2070cd15ef8c62def8",
+    "front/app\\api\\eligibility\\email\\confirm\\route.ts": "7283083ae2c0232b48a5e264331a28d05f7086ca0eaea4f63fd659370df8b244",
+    "front/app\\i18n\\messages.ts": "812010dccaf1a5210bfeed02a7d51c3e0d147a9a86ce3c5c3aa7e9b45dd5894d",
+    "front/vite.config.ts": "059d6dcd0c8671777a23af5310f20687843fa8d3b6aa9a38bb7577717a76c7a0",
+    "front/worker\\index.ts": "af82249324bf0593a13bde5569ff448d7e1b166cd454ae88e30fcc9becf57767",
+    "backend/audit_app\\health_check\\__init__.py": "6af4f09e7383b80a16f2fb4146434bcdfca200e3305cbd67f40e2c305306b7c0",
+    "backend/audit_app\\health_check\\attempts.py": "7f3bddc9065f37543770c9702dca6d5b5c175fe22862343524e569d61c059b9b",
+    "backend/audit_app\\health_check\\lifecycle_service.py": "31318ef4ffc3b306364b643586396cef9ad228d605c5c9cf540330d32af99538",
+    "backend/audit_app\\api\\health_check_http.py": "602b1a18df18283612fea1fa8369a3f151ec4e26628d3cd9b923be8fcc5b4c46",
+    "backend/audit_app\\api\\eligibility_http.py": "997054a8a9e146a77277b61e9d7791766d1ae8ba1008557e42dc4c0ebd99e167",
+    "backend/audit_app\\api\\eligibility_fastapi.py": "d327552edd1b00326ebf55eddb776bcf0a46fab8f826f73433c79b88cb6baf6f",
+    "backend/audit_app\\eligibility\\service.py": "6f0c16552ebdcd95977457f980f639f980e0e3b32ca53b5986ba7520930df755",
+    "backend/audit_app\\eligibility\\registry.py": "ca70b5cdc8bf613acf81154c649f051ae767c36d56c8df1a3355ebb15185038b",
+    "backend/audit_app\\eligibility\\proofs.py": "64d6d4dfb8b6ad54b7e8971b16883d5c95c60e25c217d13cd23eabfbd7e194ec",
+    "backend/audit_app\\eligibility\\proof_registry.py": "8447b2c592f55aeba74107df1512ab05f916667572f93bfbdcc44e37fe4e9090",
+    "backend/audit_app\\eligibility\\identity.py": "d9696d242ec2c4e277c038d132e8947f7f781d0e7643b09eb8fe3edc609c76fd",
+    "backend/audit_app\\storage\\migrations\\001_health_attempts.sql": "1fd2d125e4586e481748b42fd175eb98feeadd2ca04fdebd2d18732215151274"
+  }
+}

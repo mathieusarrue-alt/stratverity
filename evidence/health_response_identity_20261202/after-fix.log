@@ -1,0 +1,29 @@
+✔ Health failures map only explicit statuses to closed keys (0.6791ms)
+✔ Six closed messages exist in FR/EN and ten locales use the real EN fallback (1.3357ms)
+✔ Expired result messages are safe local text and promise no new free analysis (0.1905ms)
+✔ Actual submit handler ignores hostile 410 bodies, clears old scores and never retries (1.2133ms)
+✔ Health UI rejects raw diagnostic text and clears previous results before requests (0.4795ms)
+✔ editing code immediately removes old score/share and an old success never reappears, including A-B-A (111.5573ms)
+✔ language edit invalidates pending response and a delayed old JSON cannot replace a newer score (22.8316ms)
+✔ old failure, rejected transport and malformed JSON cannot overwrite newer success or enable email gate (71.9975ms)
+✔ new submissions are monotonically distinct even with identical code and reversed completion (11.9413ms)
+✔ unmount fences delayed fetch, JSON and clipboard callbacks without post-unmount state writes (38.5761ms)
+✔ clipboard completion and its old timer do not relabel an edited or newer result (13.1889ms)
+✔ email transport is single-flight, blocks edits and duplicate synchronous submits until it finishes (12.181ms)
+✔ explicit initial mode uses exact session201 then email202; reverify uses only current-session email202 (1.2601ms)
+✔ reverify never rotates session, retries or falls back on refusal, redirects or network error (0.7447ms)
+✔ initial mode stops before email unless session is exactly201 and never repeats a failed email (0.3194ms)
+✔ missing or malformed modes and empty email refuse before any request without coercion (0.4896ms)
+✔ 401/403 override the URL hint with neutral manual verification, clear the old score and never auto-request (114.4278ms)
+✔ React initial action explicitly requests session then email; confirmation return still requires manual code submission (44.3475ms)
+✔ 410 clears results without enabling reverification or issuing email/session/automatic retries (17.5225ms)
+✔ verification failure stays local, closed and never triggers Health or session fallback (17.3963ms)
+✔ new closed verification copy uses FR/EN and actual EN fallback without private browser persistence (1.7671ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 538.1469

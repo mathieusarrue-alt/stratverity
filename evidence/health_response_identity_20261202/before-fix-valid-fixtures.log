@@ -1,0 +1,142 @@
+✖ editing code immediately removes old score/share and an old success never reappears, including A-B-A (74.5474ms)
+✖ language edit invalidates pending response and a delayed old JSON cannot replace a newer score (25.3137ms)
+✖ old failure, rejected transport and malformed JSON cannot overwrite newer success or enable email gate (18.4156ms)
+✖ new submissions are monotonically distinct even with identical code and reversed completion (17.3439ms)
+✖ unmount fences delayed fetch, JSON and clipboard callbacks without post-unmount state writes (14.1887ms)
+✖ clipboard completion and its old timer do not relabel an edited or newer result (17.863ms)
+✖ email transport is single-flight, blocks edits and duplicate synchronous submits until it finishes (12.7226ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 406.3781
+
+✖ failing tests:
+
+test at tests\health-response-identity.test.mjs:9:1
+✖ editing code immediately removes old score/share and an old success never reappears, including A-B-A (74.5474ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== undefined
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:14:24)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\health-response-identity.test.mjs:21:1
+✖ language edit invalidates pending response and a delayed old JSON cannot replace a newer score (25.3137ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  11 !== 88
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:26:57)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 11,
+    expected: 88,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\health-response-identity.test.mjs:30:1
+✖ old failure, rejected transport and malformed JSON cannot overwrite newer success or enable email gate (18.4156ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 91
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:38:35)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 91,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\health-response-identity.test.mjs:44:1
+✖ new submissions are monotonically distinct even with identical code and reversed completion (17.3439ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 92
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:48:103)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 92,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\health-response-identity.test.mjs:52:1
+✖ unmount fences delayed fetch, JSON and clipboard callbacks without post-unmount state writes (14.1887ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:58:28)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\health-response-identity.test.mjs:63:1
+✖ clipboard completion and its old timer do not relabel an edited or newer result (17.863ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!h.text().includes(h.t('health.shareCopied')))
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:67:29)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\health-response-identity.test.mjs:73:1
+✖ email transport is single-flight, blocks edits and duplicate synchronous submits until it finishes (12.7226ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response-identity.test.mjs:77:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

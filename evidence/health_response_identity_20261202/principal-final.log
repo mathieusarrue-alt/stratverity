@@ -1,0 +1,310 @@
+
+> backtestproof-frontend@0.1.0 test
+> npm run typecheck && npm run build && node --test tests/rendered-html.test.mjs tests/audit-coverage.test.mjs tests/private-audit-client.test.mjs tests/private-audit-bridge.test.mjs tests/private-audit-flow.test.mjs tests/private-audit-ui.test.mjs tests/example-charts.test.mjs tests/worker-security.test.mjs tests/health-failure.test.mjs tests/health-response.test.mjs tests/health-cta.test.mjs tests/health-reverification.test.mjs tests/health-response-identity.test.mjs tests/health-response-identity-review.test.mjs
+
+
+> backtestproof-frontend@0.1.0 typecheck
+> tsc --noEmit --incremental false && tsc --noEmit --incremental false -p tsconfig.worker.json
+
+
+> backtestproof-frontend@0.1.0 build
+> vinext build
+
+
+  vinext build  (Vite 8.2.1)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - JSON import "./.openai/hosting.json" without import attributes (vite.config.ts:3:27). Add `with { type: 'json' }`
+  - import "./build/sites-vite-plugin" without a file extension (vite.config.ts:4:23). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[1/5] analyze client references...
+[2K
+transforming...✓ 351 modules transformed.
+rendering chunks...
+✓ built in 1.08s
+[2/5] analyze server references...
+[2K
+transforming...✓ 485 modules transformed.
+rendering chunks...
+✓ built in 421ms
+[3/5] build rsc environment...
+[2K
+transforming...✓ 357 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 687ms
+[4/5] build client environment...
+[2K
+transforming...✓ 2258 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.09s
+[5/5] build ssr environment...
+[2K
+transforming...✓ 497 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 627ms
+[0m
+  Route (app)
+  ┌ ? /                                         
+  ├ ƒ /account                                  
+  ├ ? /account/licenses                         
+  ├ ? /admin                                    
+  ├ λ /api/badge/:id                            
+  ├ λ /api/eligibility/email/confirm            
+  ├ λ /api/eligibility/email/request            
+  ├ λ /api/eligibility/evaluate                 
+  ├ λ /api/eligibility/session                  
+  ├ λ /api/health-check                         
+  ├ λ /api/leads/capture                        
+  ├ λ /api/marketplace/checkout-sessions        
+  ├ λ /api/marketplace/connect/account-links    
+  ├ λ /api/marketplace/connect/status           
+  ├ λ /api/marketplace/download-links           
+  ├ λ /api/marketplace/favorites                
+  ├ λ /api/marketplace/grants                   
+  ├ λ /api/marketplace/licenses                 
+  ├ λ /api/marketplace/listings                 
+  ├ λ /api/marketplace/listings/:id/enriched    
+  ├ λ /api/marketplace/operator-listings        
+  ├ λ /api/marketplace/ownership-claims         
+  ├ λ /api/marketplace/sell                     
+  ├ λ /api/marketplace/sell/dashboard           
+  ├ λ /api/marketplace/sell/listings            
+  ├ λ /api/private-audit/:attempt/:operation    
+  ├ λ /api/v1/quick-audit                       
+  ├ λ /api/webhooks/stripe                      
+  ├ λ /auth/callback                            
+  ├ λ /auth/signout                             
+  ├ ? /blog                                     
+  ├ ? /blog/5-biais-trading                     
+  ├ ? /blog/backtests-vendeurs-faux             
+  ├ ? /blog/comment-lire-backtest-honnete       
+  ├ ? /blog/esperance-mathematique-trading      
+  ├ ? /blog/long-only-vs-long-short             
+  ├ ? /blog/max-drawdown                        
+  ├ ? /blog/mql4-mql5-pine-script-differences   
+  ├ ? /blog/position-sizing-money-management    
+  ├ ? /blog/robustesse-multi-actifs-backtest    
+  ├ ? /blog/sharpe-ratio-explique               
+  ├ ? /blog/slippage-execution-backtest-realiste
+  ├ ? /blog/win-rate-vs-profit-factor           
+  ├ ? /cert                                     
+  ├ ƒ /cert/:id                                 
+  ├ ? /configure                                
+  ├ ? /configure/private-success                
+  ├ ? /configure/success                        
+  ├ ? /contact                                  
+  ├ ? /crash-test                               
+  ├ ? /crash-test/report                        
+  ├ ? /crash-test/verify                        
+  ├ ? /example                                  
+  ├ ? /faq                                      
+  ├ ? /fees                                     
+  ├ ? /free-tools                               
+  ├ ? /gallery                                  
+  ├ ? /health-check                             
+  ├ ? /lab-evidence                             
+  ├ ? /learn                                    
+  ├ ƒ /learn/:slug                              
+  ├ ? /legal/content-license                    
+  ├ ? /legal/privacy                            
+  ├ ? /legal/refunds                            
+  ├ ? /legal/risk                               
+  ├ ? /legal/terms                              
+  ├ ƒ /login                                    
+  ├ ? /marketplace                              
+  ├ ƒ /marketplace/:slug                        
+  ├ ? /marketplace/purchase                     
+  ├ ? /marketplace/seller                       
+  ├ ? /marketplace/top-bottom-oscillator        
+  ├ ? /marketplace/top-bottom-oscillator/success
+  ├ ? /pricing/audit                            
+  ├ ? /pricing/optimizer                        
+  ├ ? /produits                                 
+  ├ ? /proof                                    
+  ├ ƒ /report/:report_id                        
+  ├ ? /score                                    
+  ├ ? /sell                                     
+  ├ ? /sell/dashboard                           
+  ├ ? /sell/listings                            
+  └ ƒ /verify/:hash                             
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+✔ static capacity matrix uses all catalogue depths and five timeframes without data claims (1.8352ms)
+✔ unknown calendars, unsupported timeframes, multiple contexts and malformed depth stay blocked (0.1732ms)
+✔ provider identities are explicit for the ten audit crypto selections only (14.41ms)
+✔ selection changes immediately and messages separate capacity from price and data (0.2437ms)
+✔ checkout guard uses canonical captured payload before email, upload and payment calls (0.8666ms)
+✔ absent differs from null and no private preview grants payment (0.3332ms)
+✔ exact window, malformed clock, expiry and changed context (1.3346ms)
+✔ render verified window in French and English without a payment CTA (20.7ms)
+✔ unavailable, invalid, expired do not display a checkbox or dates (1.0021ms)
+✔ rendered API fixture uses real frozen coverage without claiming max history (1.3972ms)
+✔ calendar projection rejects false full history, off-grid H4, Sunday weekly and over-cap data (0.3141ms)
+✔ calendar projection retains H4, Monday weekly and leap-day calendar-year windows (2.3289ms)
+✔ verified window requires the scope history target, but blocked states stay blocked (0.1796ms)
+✔ history projection catalogue matches backend release fixture for all depths (3.1695ms)
+✔ v5 options and plotted equity stay explicit (57.5544ms)
+✔ unmount removes both charts using supported API (12.2999ms)
+✔ partially created chart is still removed after initialization fails (11.5943ms)
+✔ drawdown uses relative peak equity and includes the initial capital (30.6104ms)
+✔ separate DOM and Worker projects still cover every source file (136.9801ms)
+✔ Pine language selection is a static scan label, not a compilation or version verdict (0.8576ms)
+✔ Health audit description distinguishes a code diagnostic from a backtest in FR/EN (0.2576ms)
+✔ Health description uses the actual English fallback for all ten remaining locales (5.2219ms)
+✔ Health UI renders only the local description and preserves its configurator CTA (0.3126ms)
+✔ Health API CTA stays required and accepted by the decoder for compatibility (2.8753ms)
+✔ Health failures map only explicit statuses to closed keys (0.7744ms)
+✔ Six closed messages exist in FR/EN and ten locales use the real EN fallback (1.9874ms)
+✔ Expired result messages are safe local text and promise no new free analysis (0.2938ms)
+✔ Actual submit handler ignores hostile 410 bodies, clears old scores and never retries (2.4685ms)
+✔ Health UI rejects raw diagnostic text and clears previous results before requests (0.8938ms)
+✔ review: JSON rejection after edit alone stays idle, without a new submission or automatic retry (97.8325ms)
+✔ review: an obsolete decoded body is discarded before reading untrusted fields (35.6975ms)
+✔ review: inverse clipboard completions for different results cannot reset the current copied state (27.6441ms)
+✔ review: unmount ignores email acknowledgement but does not claim to cancel already initiated transport (25.4622ms)
+✔ editing code immediately removes old score/share and an old success never reappears, including A-B-A (142.2991ms)
+✔ language edit invalidates pending response and a delayed old JSON cannot replace a newer score (28.5409ms)
+✔ old failure, rejected transport and malformed JSON cannot overwrite newer success or enable email gate (74.4727ms)
+✔ new submissions are monotonically distinct even with identical code and reversed completion (15.1102ms)
+✔ JSON rejection after editing stays obsolete and obsolete403 never reads its body (31.7404ms)
+✔ unmount fences delayed fetch, JSON and clipboard callbacks without post-unmount state writes (38.3617ms)
+✔ clipboard completion and its old timer do not relabel an edited or newer result (14.369ms)
+✔ email transport is single-flight, blocks edits and duplicate synchronous submits until it finishes (14.1795ms)
+✔ Health decoder accepts real static backend outputs for four languages and all 101 score verdicts (16.4059ms)
+✔ Health decoder accepts exact server verdict boundaries and preserves payloads (1.0964ms)
+✔ Health decoder rejects absent/extra fields, wrong scores, verdicts and primitive types (1.5655ms)
+✔ Health decoder checks required and optional existing detail fields without inventing scope (1.3269ms)
+✔ Health decoder rejects non-JSON direct values without mutation or coercion (0.8812ms)
+✔ Health UI decodes successful JSON before rendering, sharing or downloading (0.9858ms)
+✔ explicit initial mode uses exact session201 then email202; reverify uses only current-session email202 (1.405ms)
+✔ reverify never rotates session, retries or falls back on refusal, redirects or network error (0.8626ms)
+✔ initial mode stops before email unless session is exactly201 and never repeats a failed email (0.3524ms)
+✔ missing or malformed modes and empty email refuse before any request without coercion (0.5596ms)
+✔ 401/403 override the URL hint with neutral manual verification, clear the old score and never auto-request (141.5513ms)
+✔ React initial action explicitly requests session then email; confirmation return still requires manual code submission (45.3163ms)
+✔ 410 clears results without enabling reverification or issuing email/session/automatic retries (17.6149ms)
+✔ verification failure stays local, closed and never triggers Health or session fallback (19.207ms)
+✔ new closed verification copy uses FR/EN and actual EN fallback without private browser persistence (1.6594ms)
+✔ report needs its own strict opt-in and checkout before identity/body (27.8121ms)
+✔ report is an exact attachment with only cookie auth and safe constant headers (3.1562ms)
+✔ report actual byte bound includes chunked replies and rejects empty/compressed/redirect/MIME (15.89ms)
+✔ report header oversize and mismatched length both cancel upstream bodies (0.7592ms)
+✔ disabled, invalid targets and non-allowlisted actions cannot read a session (0.8173ms)
+✔ only cookie-derived token and exact allowed destination are forwarded (0.5952ms)
+✔ unverified session does not read body; bounds work without declared length (0.5154ms)
+✔ oversized, redirect and authorization-bearing upstream replies fail closed (1.7119ms)
+✔ checkout and status need a strict separate opt-in before reading the session (0.8917ms)
+✔ checkout forwards only cookie bearer plus exact key and projects 201 without redirect (1.0831ms)
+✔ duplicate or malformed checkout key fails before session or upstream (0.5659ms)
+✔ status uses 200 and strips key, private identities and report fields (1.1854ms)
+✔ report access projection validates the full status relation and strips hostile extras (9.9212ms)
+✔ report access is optional only for legacy, never null, coerced or an unknown string (1.9371ms)
+✔ bad checkout upstream states, costs and origins remain closed (5.3921ms)
+✔ report helper sends only scope/session and returns original attachment bytes (22.0673ms)
+✔ report helper enforces binary byte bounds independently of declared length (11.9277ms)
+✔ report cancellation interrupts a stalled response stream without returning partial bytes (3.6096ms)
+✔ local mapping is exact and does not reuse a traditional symbol (0.5937ms)
+✔ file bytes including BOM survive and incorrect deposit prevents freeze (1.2674ms)
+✔ explicit reduced consent, exact amount, and a still-current window are required (0.8408ms)
+✔ reserved quote is immutable, projected and returned for the next step (0.5082ms)
+✔ checkout sends only exact request and key, validates reply and never redirects (0.8971ms)
+✔ expired retry is explicit and keeps exact quote and idempotency key (0.5227ms)
+✔ Stripe URL boundary allows official opaque fragment but never a different origin (0.2556ms)
+✔ checkout rejects mismatched identity, price, status, URL and response code (1.2499ms)
+✔ private status projection contains no legacy owner or report authority (1.426ms)
+✔ report access client mirrors the full status relation and projects only closed fields (2.9396ms)
+✔ report access client accepts absent legacy but rejects present undefined, bad types and homonyms (0.3607ms)
+✔ invalid operation, attempt or key cannot dispatch; strict response code applies (0.3157ms)
+✔ new preview preflight refuses corrupt, full, blocked or silently unwritable storage without eviction (3.2135ms)
+✔ context is deep frozen and only exact scope metadata is accepted (0.4144ms)
+✔ global namespace retains at most eight attempts without evicting any (1.0987ms)
+✔ 64 KiB UTF8 bound and corrupt/duplicate contexts refuse without clearing storage (0.4493ms)
+✔ same-attempt identity, quote, key and initiated state cannot be reassigned (1.0513ms)
+✔ marker persists before dispatch; response loss reuses the original key and quote (16.3996ms)
+✔ uninitiated expiry or marker-write failure cannot dispatch (0.4289ms)
+✔ return query is unique, bounded and tied to initiated local metadata (0.591ms)
+✔ status polling is bounded and never initiates payment or delivery (321.4377ms)
+✔ stale response and cleanup abort cannot update the view (0.6957ms)
+✔ request timeout stops polling and a ready status is not an email claim (14.4843ms)
+✔ authenticated expired report stops on the first status without another fetch or side effect (0.4441ms)
+✔ false legacy and UNAVAILABLE never imply report expiry; payment expiry still means review (660.0414ms)
+✔ stopping inside a status update finishes before scheduling the next interval (0.2356ms)
+✔ private panel shows frozen readable context, price and explicit consent (92.2421ms)
+✔ immediate busy ref refuses double submit; navigation occurs only after response (17.1462ms)
+✔ selection staleness or unmount suppresses navigation without replacing original transaction (16.753ms)
+✔ expired new quote disables first preparation; lost-response initiated retry remains available (45.5591ms)
+✔ known session offers status without another checkout (8.4569ms)
+✔ return shell is disabled off flag and never polls absent/ambiguous context (18.9732ms)
+✔ SPA query change cancels old status and cannot display its late ready result (7.4984ms)
+✔ expired report shell renders FR/EN and actual EN fallback without download, payment or waiting invitation (64.8513ms)
+✔ config private ABA epoch and exact payload guards precede source and quote; legacy isolated (1.0164ms)
+✔ report download is explicit, flag gated and never renders report HTML (13.3091ms)
+✔ report download blocks double click and suppresses stale or unmounted response (7.8766ms)
+✔ report unavailable does not offer a second payment or expose error details (3.6141ms)
+✔ publication-question names only publication and resale in twelve existing locales (1.4946ms)
+✔ publication-question leaves both answers and phase-two disclosures unchanged (0.5544ms)
+✔ source-handling FAQ distinguishes retained copies and isolated execution in all existing fallbacks (0.2225ms)
+✔ source-handling landing bootstrap agrees with messages; independent server shells still render (344.1695ms)
+✔ source-handling copy preserves legal and contract with explicitly reviewed health wording (7.2208ms)
+✔ free static-tool disclosures are explicit in all twelve existing language fallbacks (0.5258ms)
+✔ health and paid-example server surfaces do not promise immediate source deletion (87.4426ms)
+✔ public FAQ HTML and JSON-LD use the same qualified source-handling answer (38.5676ms)
+✔ production bundle refuses the private Audit bridge before any session or payment (25.8302ms)
+✔ server-renders the StratVerity landing page with JSON-LD pricing (31.938ms)
+✔ every frontend response receives the shared security policy (299.5008ms)
+✔ scope configurator requires login and redirects to /login (25.9801ms)
+✔ landing uses the centralized 12-language design source (4.812ms)
+✔ application routes use the generated 12-locale catalogue with English default (8.9873ms)
+✔ public login offers verified email and real Supabase OAuth actions (69.3326ms)
+✔ contact details are public and match the current contract (61.7422ms)
+✔ published JSON-LD on layout matches current pricing 19/49/dès79 (1.1227ms)
+✔ every public route receives the shared interactive art direction (148.986ms)
+✔ mobile theme follows the real document state and survives restricted storage (1.3428ms)
+✔ customer account stays protected by server-side Supabase identity (24.5221ms)
+✔ scope configurator targets the bounded preview endpoint and MAX_STRATEGIES 10 (1.1256ms)
+✔ legal beta bundle is public and excludes client-code resale (190.6208ms)
+✔ checkout return never claims provisioning before the signed webhook (24.8246ms)
+✔ checkout and return page bind uploads to one browser-held owner token (2.2249ms)
+✔ private admin console keeps its bearer secret in volatile component state (1.4445ms)
+✔ scope configurator publishes a deterministic launch price grid (v0.3) (0.7761ms)
+✔ instant quote uses current choices and separates monthly and first payments (3.4976ms)
+✔ deployment metadata and worker output are present (1.1524ms)
+✔ public certification page renders a status shell for any audit id (121.6537ms)
+✔ certification SEO indexes only genuinely sealed certificates (1.6101ms)
+✔ certification UI derives the three trust states from the engine (0.9111ms)
+✔ marketplace is hard-off: noindex, disabled, commerce off (1.8256ms)
+✔ disabled product surfaces stay out of indexing and submission (0.9992ms)
+✔ free tools are public, localized and linked from research (37.4563ms)
+✔ eligibility proxy is same-site, bounded and fail-closed (0.9122ms)
+✔ marketplace remains fail-closed and proxies verified identity server-side (1.5498ms)
+✔ Worker preserves exact strict report security without changing attachment bytes or status (63.9273ms)
+✔ Worker baseline remains identical for ordinary responses and refuses arbitrary weaker CSP/referrer (33.3434ms)
+✔ Worker preserves only stronger exact no-referrer on errors and applies the same rule to image wrapper (7.8655ms)
+ℹ tests 151
+ℹ suites 0
+ℹ pass 151
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1829.1748
+npm notice
+npm notice New major version of npm available! 11.16.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

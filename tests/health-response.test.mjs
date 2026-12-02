@@ -86,9 +86,9 @@ test('Health decoder rejects non-JSON direct values without mutation or coercion
 
 test('Health UI decodes successful JSON before rendering, sharing or downloading',()=>{
   const source=readFileSync(new URL('../app/health-check/page.tsx',import.meta.url),'utf8');
-  assert.match(source,/const data = parseHealthCheckResponse\(await resp\.json\(\)\);\s*setResult\(data\);\s*setState\("done"\)/);
+  assert.match(source,/const body = await resp\.json\(\);\s*if \(!isCurrent\(\)\) return;\s*const data = parseHealthCheckResponse\(body\);\s*setResult\(data\);\s*setState\("done"\)/);
   assert.doesNotMatch(source,/const data:\s*HealthCheckResponse\s*=\s*await resp\.json/);
-  assert.match(source,/catch\s*\{\s*setError\(t\(mapHealthFailureKey\(null\)\)\)/);
+  assert.match(source,/catch\s*\{\s*if \(!isCurrent\(\)\) return;\s*setError\(t\(mapHealthFailureKey\(null\)\)\)/);
   assert.match(source,/\{state === "done" && result &&/);
   assert.ok(source.indexOf('setResult(null)')<source.indexOf('await fetch("/api/health-check"'));
 });

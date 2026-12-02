@@ -1,0 +1,565 @@
+
+> backtestproof-frontend@0.1.0 test
+> npm run typecheck && npm run build && node --test tests/rendered-html.test.mjs tests/audit-coverage.test.mjs tests/private-audit-client.test.mjs tests/private-audit-bridge.test.mjs tests/private-audit-flow.test.mjs tests/private-audit-ui.test.mjs tests/example-charts.test.mjs tests/worker-security.test.mjs tests/health-failure.test.mjs tests/health-response.test.mjs tests/health-cta.test.mjs tests/health-reverification.test.mjs tests/health-response-identity.test.mjs
+
+
+> backtestproof-frontend@0.1.0 typecheck
+> tsc --noEmit --incremental false && tsc --noEmit --incremental false -p tsconfig.worker.json
+
+
+> backtestproof-frontend@0.1.0 build
+> vinext build
+
+
+  vinext build  (Vite 8.2.1)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - JSON import "./.openai/hosting.json" without import attributes (vite.config.ts:3:27). Add `with { type: 'json' }`
+  - import "./build/sites-vite-plugin" without a file extension (vite.config.ts:4:23). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[1/5] analyze client references...
+[2K
+transforming...✓ 351 modules transformed.
+rendering chunks...
+✓ built in 1.20s
+[2/5] analyze server references...
+[2K
+transforming...✓ 485 modules transformed.
+rendering chunks...
+✓ built in 530ms
+[3/5] build rsc environment...
+[2K
+transforming...✓ 357 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 659ms
+[4/5] build client environment...
+[2K
+transforming...✓ 2258 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.40s
+[5/5] build ssr environment...
+[2K
+transforming...✓ 497 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 525ms
+[0m
+  Route (app)
+  ┌ ? /                                         
+  ├ ƒ /account                                  
+  ├ ? /account/licenses                         
+  ├ ? /admin                                    
+  ├ λ /api/badge/:id                            
+  ├ λ /api/eligibility/email/confirm            
+  ├ λ /api/eligibility/email/request            
+  ├ λ /api/eligibility/evaluate                 
+  ├ λ /api/eligibility/session                  
+  ├ λ /api/health-check                         
+  ├ λ /api/leads/capture                        
+  ├ λ /api/marketplace/checkout-sessions        
+  ├ λ /api/marketplace/connect/account-links    
+  ├ λ /api/marketplace/connect/status           
+  ├ λ /api/marketplace/download-links           
+  ├ λ /api/marketplace/favorites                
+  ├ λ /api/marketplace/grants                   
+  ├ λ /api/marketplace/licenses                 
+  ├ λ /api/marketplace/listings                 
+  ├ λ /api/marketplace/listings/:id/enriched    
+  ├ λ /api/marketplace/operator-listings        
+  ├ λ /api/marketplace/ownership-claims         
+  ├ λ /api/marketplace/sell                     
+  ├ λ /api/marketplace/sell/dashboard           
+  ├ λ /api/marketplace/sell/listings            
+  ├ λ /api/private-audit/:attempt/:operation    
+  ├ λ /api/v1/quick-audit                       
+  ├ λ /api/webhooks/stripe                      
+  ├ λ /auth/callback                            
+  ├ λ /auth/signout                             
+  ├ ? /blog                                     
+  ├ ? /blog/5-biais-trading                     
+  ├ ? /blog/backtests-vendeurs-faux             
+  ├ ? /blog/comment-lire-backtest-honnete       
+  ├ ? /blog/esperance-mathematique-trading      
+  ├ ? /blog/long-only-vs-long-short             
+  ├ ? /blog/max-drawdown                        
+  ├ ? /blog/mql4-mql5-pine-script-differences   
+  ├ ? /blog/position-sizing-money-management    
+  ├ ? /blog/robustesse-multi-actifs-backtest    
+  ├ ? /blog/sharpe-ratio-explique               
+  ├ ? /blog/slippage-execution-backtest-realiste
+  ├ ? /blog/win-rate-vs-profit-factor           
+  ├ ? /cert                                     
+  ├ ƒ /cert/:id                                 
+  ├ ? /configure                                
+  ├ ? /configure/private-success                
+  ├ ? /configure/success                        
+  ├ ? /contact                                  
+  ├ ? /crash-test                               
+  ├ ? /crash-test/report                        
+  ├ ? /crash-test/verify                        
+  ├ ? /example                                  
+  ├ ? /faq                                      
+  ├ ? /fees                                     
+  ├ ? /free-tools                               
+  ├ ? /gallery                                  
+  ├ ? /health-check                             
+  ├ ? /lab-evidence                             
+  ├ ? /learn                                    
+  ├ ƒ /learn/:slug                              
+  ├ ? /legal/content-license                    
+  ├ ? /legal/privacy                            
+  ├ ? /legal/refunds                            
+  ├ ? /legal/risk                               
+  ├ ? /legal/terms                              
+  ├ ƒ /login                                    
+  ├ ? /marketplace                              
+  ├ ƒ /marketplace/:slug                        
+  ├ ? /marketplace/purchase                     
+  ├ ? /marketplace/seller                       
+  ├ ? /marketplace/top-bottom-oscillator        
+  ├ ? /marketplace/top-bottom-oscillator/success
+  ├ ? /pricing/audit                            
+  ├ ? /pricing/optimizer                        
+  ├ ? /produits                                 
+  ├ ? /proof                                    
+  ├ ƒ /report/:report_id                        
+  ├ ? /score                                    
+  ├ ? /sell                                     
+  ├ ? /sell/dashboard                           
+  ├ ? /sell/listings                            
+  └ ƒ /verify/:hash                             
+
+  λ API  ƒ Dynamic  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+✔ static capacity matrix uses all catalogue depths and five timeframes without data claims (1.7481ms)
+✔ unknown calendars, unsupported timeframes, multiple contexts and malformed depth stay blocked (0.1136ms)
+✔ provider identities are explicit for the ten audit crypto selections only (14.9316ms)
+✔ selection changes immediately and messages separate capacity from price and data (0.2776ms)
+✔ checkout guard uses canonical captured payload before email, upload and payment calls (1.1032ms)
+✔ absent differs from null and no private preview grants payment (0.4069ms)
+✔ exact window, malformed clock, expiry and changed context (1.8865ms)
+✔ render verified window in French and English without a payment CTA (19.6494ms)
+✔ unavailable, invalid, expired do not display a checkbox or dates (0.9873ms)
+✔ rendered API fixture uses real frozen coverage without claiming max history (1.6721ms)
+✔ calendar projection rejects false full history, off-grid H4, Sunday weekly and over-cap data (0.2935ms)
+✔ calendar projection retains H4, Monday weekly and leap-day calendar-year windows (1.8324ms)
+✔ verified window requires the scope history target, but blocked states stay blocked (0.1765ms)
+✔ history projection catalogue matches backend release fixture for all depths (0.7953ms)
+✔ v5 options and plotted equity stay explicit (57.1295ms)
+✔ unmount removes both charts using supported API (11.0753ms)
+✔ partially created chart is still removed after initialization fails (8.584ms)
+✔ drawdown uses relative peak equity and includes the initial capital (26.9557ms)
+✔ separate DOM and Worker projects still cover every source file (122.5765ms)
+✔ Pine language selection is a static scan label, not a compilation or version verdict (0.7691ms)
+✔ Health audit description distinguishes a code diagnostic from a backtest in FR/EN (0.2062ms)
+✔ Health description uses the actual English fallback for all ten remaining locales (1.9468ms)
+✔ Health UI renders only the local description and preserves its configurator CTA (0.4066ms)
+✔ Health API CTA stays required and accepted by the decoder for compatibility (3.4961ms)
+✔ Health failures map only explicit statuses to closed keys (0.6956ms)
+✔ Six closed messages exist in FR/EN and ten locales use the real EN fallback (2.163ms)
+✔ Expired result messages are safe local text and promise no new free analysis (0.3437ms)
+✔ Actual submit handler ignores hostile 410 bodies, clears old scores and never retries (1.7368ms)
+✔ Health UI rejects raw diagnostic text and clears previous results before requests (0.5349ms)
+✔ editing code immediately removes old score/share and an old success never reappears, including A-B-A (126.4599ms)
+✔ language edit invalidates pending response and a delayed old JSON cannot replace a newer score (26.7681ms)
+✔ old failure, rejected transport and malformed JSON cannot overwrite newer success or enable email gate (71.1746ms)
+✔ new submissions are monotonically distinct even with identical code and reversed completion (14.1553ms)
+✔ JSON rejection after editing stays obsolete and obsolete403 never reads its body (31.4642ms)
+✔ unmount fences delayed fetch, JSON and clipboard callbacks without post-unmount state writes (35.8673ms)
+✔ clipboard completion and its old timer do not relabel an edited or newer result (13.9972ms)
+✔ email transport is single-flight, blocks edits and duplicate synchronous submits until it finishes (11.7135ms)
+✔ Health decoder accepts real static backend outputs for four languages and all 101 score verdicts (12.6416ms)
+✔ Health decoder accepts exact server verdict boundaries and preserves payloads (0.447ms)
+✔ Health decoder rejects absent/extra fields, wrong scores, verdicts and primitive types (0.8763ms)
+✔ Health decoder checks required and optional existing detail fields without inventing scope (0.9692ms)
+✔ Health decoder rejects non-JSON direct values without mutation or coercion (2.0292ms)
+✖ Health UI decodes successful JSON before rendering, sharing or downloading (1.6028ms)
+✔ explicit initial mode uses exact session201 then email202; reverify uses only current-session email202 (1.3614ms)
+✔ reverify never rotates session, retries or falls back on refusal, redirects or network error (0.7272ms)
+✔ initial mode stops before email unless session is exactly201 and never repeats a failed email (0.3326ms)
+✔ missing or malformed modes and empty email refuse before any request without coercion (0.4883ms)
+✔ 401/403 override the URL hint with neutral manual verification, clear the old score and never auto-request (134.6968ms)
+✔ React initial action explicitly requests session then email; confirmation return still requires manual code submission (43.1937ms)
+✔ 410 clears results without enabling reverification or issuing email/session/automatic retries (17.4635ms)
+✔ verification failure stays local, closed and never triggers Health or session fallback (16.4085ms)
+✔ new closed verification copy uses FR/EN and actual EN fallback without private browser persistence (1.4123ms)
+✔ report needs its own strict opt-in and checkout before identity/body (24.6893ms)
+✔ report is an exact attachment with only cookie auth and safe constant headers (3.513ms)
+✔ report actual byte bound includes chunked replies and rejects empty/compressed/redirect/MIME (16.9855ms)
+✔ report header oversize and mismatched length both cancel upstream bodies (1.3209ms)
+✔ disabled, invalid targets and non-allowlisted actions cannot read a session (0.7746ms)
+✔ only cookie-derived token and exact allowed destination are forwarded (0.6152ms)
+✔ unverified session does not read body; bounds work without declared length (0.7347ms)
+✔ oversized, redirect and authorization-bearing upstream replies fail closed (1.9232ms)
+✔ checkout and status need a strict separate opt-in before reading the session (1.7661ms)
+✔ checkout forwards only cookie bearer plus exact key and projects 201 without redirect (1.2005ms)
+✔ duplicate or malformed checkout key fails before session or upstream (0.8284ms)
+✔ status uses 200 and strips key, private identities and report fields (1.6932ms)
+✔ report access projection validates the full status relation and strips hostile extras (12.6372ms)
+✔ report access is optional only for legacy, never null, coerced or an unknown string (2.2425ms)
+✔ bad checkout upstream states, costs and origins remain closed (6.2283ms)
+✔ report helper sends only scope/session and returns original attachment bytes (25.1007ms)
+✔ report helper enforces binary byte bounds independently of declared length (15.2049ms)
+✔ report cancellation interrupts a stalled response stream without returning partial bytes (4.9629ms)
+✔ local mapping is exact and does not reuse a traditional symbol (0.3605ms)
+✔ file bytes including BOM survive and incorrect deposit prevents freeze (1.5136ms)
+✔ explicit reduced consent, exact amount, and a still-current window are required (0.8817ms)
+✔ reserved quote is immutable, projected and returned for the next step (0.413ms)
+✔ checkout sends only exact request and key, validates reply and never redirects (0.8878ms)
+✔ expired retry is explicit and keeps exact quote and idempotency key (0.5409ms)
+✔ Stripe URL boundary allows official opaque fragment but never a different origin (0.2463ms)
+✔ checkout rejects mismatched identity, price, status, URL and response code (1.6957ms)
+✔ private status projection contains no legacy owner or report authority (2.3431ms)
+✔ report access client mirrors the full status relation and projects only closed fields (3.3327ms)
+✔ report access client accepts absent legacy but rejects present undefined, bad types and homonyms (0.375ms)
+✔ invalid operation, attempt or key cannot dispatch; strict response code applies (0.2916ms)
+✔ new preview preflight refuses corrupt, full, blocked or silently unwritable storage without eviction (2.8668ms)
+✔ context is deep frozen and only exact scope metadata is accepted (0.4485ms)
+✔ global namespace retains at most eight attempts without evicting any (0.9787ms)
+✔ 64 KiB UTF8 bound and corrupt/duplicate contexts refuse without clearing storage (0.4418ms)
+✔ same-attempt identity, quote, key and initiated state cannot be reassigned (1.0494ms)
+✔ marker persists before dispatch; response loss reuses the original key and quote (16.3116ms)
+✔ uninitiated expiry or marker-write failure cannot dispatch (0.3434ms)
+✔ return query is unique, bounded and tied to initiated local metadata (0.4719ms)
+✔ status polling is bounded and never initiates payment or delivery (333.8915ms)
+✔ stale response and cleanup abort cannot update the view (0.6657ms)
+✔ request timeout stops polling and a ready status is not an email claim (0.7561ms)
+✔ authenticated expired report stops on the first status without another fetch or side effect (0.3662ms)
+✔ false legacy and UNAVAILABLE never imply report expiry; payment expiry still means review (688.2528ms)
+✔ stopping inside a status update finishes before scheduling the next interval (0.3046ms)
+✔ private panel shows frozen readable context, price and explicit consent (90.1005ms)
+✔ immediate busy ref refuses double submit; navigation occurs only after response (15.0612ms)
+✔ selection staleness or unmount suppresses navigation without replacing original transaction (15.188ms)
+✔ expired new quote disables first preparation; lost-response initiated retry remains available (43.5488ms)
+✔ known session offers status without another checkout (6.9921ms)
+✔ return shell is disabled off flag and never polls absent/ambiguous context (18.5148ms)
+✔ SPA query change cancels old status and cannot display its late ready result (6.2176ms)
+✔ expired report shell renders FR/EN and actual EN fallback without download, payment or waiting invitation (64.3005ms)
+✔ config private ABA epoch and exact payload guards precede source and quote; legacy isolated (1.2656ms)
+✔ report download is explicit, flag gated and never renders report HTML (12.0516ms)
+✔ report download blocks double click and suppresses stale or unmounted response (6.9895ms)
+✔ report unavailable does not offer a second payment or expose error details (3.5587ms)
+✔ publication-question names only publication and resale in twelve existing locales (2.0065ms)
+✔ publication-question leaves both answers and phase-two disclosures unchanged (0.7202ms)
+✔ source-handling FAQ distinguishes retained copies and isolated execution in all existing fallbacks (0.265ms)
+✔ source-handling landing bootstrap agrees with messages; independent server shells still render (313.1641ms)
+✔ source-handling copy preserves legal and contract with explicitly reviewed health wording (6.048ms)
+✔ free static-tool disclosures are explicit in all twelve existing language fallbacks (0.5291ms)
+✔ health and paid-example server surfaces do not promise immediate source deletion (84.387ms)
+✔ public FAQ HTML and JSON-LD use the same qualified source-handling answer (37.6268ms)
+✔ production bundle refuses the private Audit bridge before any session or payment (25.9631ms)
+✔ server-renders the StratVerity landing page with JSON-LD pricing (33.4054ms)
+✔ every frontend response receives the shared security policy (325.9696ms)
+✔ scope configurator requires login and redirects to /login (27.3058ms)
+✔ landing uses the centralized 12-language design source (5.9144ms)
+✔ application routes use the generated 12-locale catalogue with English default (7.8195ms)
+✔ public login offers verified email and real Supabase OAuth actions (52.4553ms)
+✔ contact details are public and match the current contract (63.7716ms)
+✔ published JSON-LD on layout matches current pricing 19/49/dès79 (0.973ms)
+✔ every public route receives the shared interactive art direction (164.2416ms)
+✔ mobile theme follows the real document state and survives restricted storage (1.1877ms)
+✔ customer account stays protected by server-side Supabase identity (25.0886ms)
+✔ scope configurator targets the bounded preview endpoint and MAX_STRATEGIES 10 (0.8676ms)
+✔ legal beta bundle is public and excludes client-code resale (181.7538ms)
+✔ checkout return never claims provisioning before the signed webhook (25.2467ms)
+✔ checkout and return page bind uploads to one browser-held owner token (1.6036ms)
+✔ private admin console keeps its bearer secret in volatile component state (1.9248ms)
+✔ scope configurator publishes a deterministic launch price grid (v0.3) (0.7425ms)
+✔ instant quote uses current choices and separates monthly and first payments (8.3116ms)
+✔ deployment metadata and worker output are present (1.2656ms)
+✔ public certification page renders a status shell for any audit id (119.4667ms)
+✔ certification SEO indexes only genuinely sealed certificates (1.8619ms)
+✔ certification UI derives the three trust states from the engine (1.0456ms)
+✔ marketplace is hard-off: noindex, disabled, commerce off (2.3314ms)
+✔ disabled product surfaces stay out of indexing and submission (1.0085ms)
+✔ free tools are public, localized and linked from research (33.5533ms)
+✔ eligibility proxy is same-site, bounded and fail-closed (1.204ms)
+✔ marketplace remains fail-closed and proxies verified identity server-side (1.3947ms)
+✔ Worker preserves exact strict report security without changing attachment bytes or status (62.6541ms)
+✔ Worker baseline remains identical for ordinary responses and refuses arbitrary weaker CSP/referrer (33.2978ms)
+✔ Worker preserves only stronger exact no-referrer on errors and applies the same rule to image wrapper (7.7928ms)
+ℹ tests 147
+ℹ suites 0
+ℹ pass 146
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1796.9923
+✖ failing tests:
+
+test at tests\health-response.test.mjs:87:1
+✖ Health UI decodes successful JSON before rendering, sharing or downloading (1.6028ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const data = parseHealthCheckResponse\(await resp\.json\(\)\);\s*setResult\(data\);\s*setState\("done"\)/. Input:
+  
+  '"use client";\r\n' +
+    '\r\n' +
+    'import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";\r\n' +
+    'import type { CSSProperties, FormEvent } from "react";\r\n' +
+    'import Link from "next/link";\r\n' +
+    'import { useI18n } from "../i18n/I18nProvider";\r\n' +
+    'import styles from "./health-check.module.css";\r\n' +
+    'import { mapHealthFailureKey } from "./health-failure";\r\n' +
+    'import { parseHealthCheckResponse } from "./health-response";\r\n' +
+    'import { requestHealthEmailVerification } from "./health-verification";\r\n' +
+    'import type { HealthCheckResponse } from "./health-response";\r\n' +
+    '\r\n' +
+    'const FREE_ELIGIBILITY_ENABLED =\r\n' +
+    '  process.env.NEXT_PUBLIC_FREE_ELIGIBILITY_ENABLED === "true";\r\n' +
+    '\r\n' +
+    'type Language = "pinescript" | "python" | "mql4" | "mql5";\r\n' +
+    'type ScanState = "idle" | "scanning" | "done" | "error";\r\n' +
+    '\r\n' +
+    'const LANGUAGE_LABELS: Record<Language, string> = {\r\n' +
+    '  pinescript: "Pine Script (.pine)",\r\n' +
+    '  python: "Python (.py)",\r\n' +
+    '  mql4: "MQL4 (.mq4)",\r\n' +
+    '  mql5: "MQL5 (.mq5)",\r\n' +
+    '};\r\n' +
+    '\r\n' +
+    'const subscribeToUrl = () => () => {};\r\n' +
+    '\r\n' +
+    'function scoreTone(score: number): "good" | "mid" | "bad" {\r\n' +
+    '  if (score >= 80) return "good";\r\n' +
+    '  if (score >= 50) return "mid";\r\n' +
+    '  return "bad";\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function scoreColor(score: number): string {\r\n' +
+    '  if (score >= 80) return "#00FF9D";\r\n' +
+    '  if (score >= 50) return "#F5A524";\r\n' +
+    '  return "#FF4D6A";\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function IconAlert({ className }: { className?: string }) {\r\n' +
+    '  return (\r\n' +
+    '    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">\r\n' +
+    '      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />\r\n' +
+    '      <path d="M12 9v4" />\r\n' +
+    '      <path d="M12 17h.01" />\r\n' +
+    '    </svg>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function IconX({ className }: { className?: string }) {\r\n' +
+    '  return (\r\n' +
+    '    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">\r\n' +
+    '      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />\r\n' +
+    '    </svg>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function IconWhatsApp({ className }: { className?: string }) {\r\n' +
+    '  return (\r\n' +
+    '    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">\r\n' +
+    '      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />\r\n' +
+    '    </svg>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function IconCopy({ className }: { className?: string }) {\r\n' +
+    '  return (\r\n' +
+    '    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">\r\n' +
+    '      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />\r\n' +
+    '      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />\r\n' +
+    '    </svg>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function IconDownload({ className }: { className?: string }) {\r\n' +
+    '  return (\r\n' +
+    '    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">\r\n' +
+    '      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />\r\n' +
+    '      <polyline points="7 10 12 15 17 10" />\r\n' +
+    '      <line x1="12" x2="12" y1="15" y2="3" />\r\n' +
+    '    </svg>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'function ScoreGauge({ score }: { score: number }) {\r\n' +
+    '  const [display, setDisplay] = useState(score);\r\n' +
+    '  const color = scoreColor(score);\r\n' +
+    '  const tone = scoreTone(score);\r\n' +
+    '\r\n' +
+    '  useEffect(() => {\r\n' +
+    '    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;\r\n' +
+    "    if (reduced) return; // display reste à sa valeur initiale (score), pas d'animation.\r\n" +
+    '    let frame = 0;\r\n' +
+    '    const start = performance.now();\r\n' +
+    '    const duration = 1100;\r\n' +
+    '    const tick = (now: number) => {\r\n' +
+    '      const p = Math.min(1, (now - start) / duration);\r\n' +
+    '      const eased = 1 - Math.pow(1 - p, 3);\r\n' +
+    '      setDisplay(Math.round(score * eased));\r\n' +
+    '      if (p < 1) frame = window.requestAnimationFrame(tick);\r\n' +
+    '    };\r\n' +
+    '    frame = window.requestAnimationFrame(tick);\r\n' +
+    '    return () => window.cancelAnimationFrame(frame);\r\n' +
+    '  }, [score]);\r\n' +
+    '\r\n' +
+    '  const gaugeStyle = {\r\n' +
+    '    ["--gauge-color" as string]: color,\r\n' +
+    '    ["--gauge-pct" as string]: `${display}%`,\r\n' +
+    '  } as CSSProperties;\r\n' +
+    '\r\n' +
+    '  return (\r\n' +
+    '    <div className={`${styles.gauge} ${styles[`gauge_${tone}`]}`} style={gaugeStyle} role="img" aria-label={`Score ${score}/100`}>\r\n' +
+    '      <div className={styles.gaugeRing} />\r\n' +
+    '      <div className={styles.gaugeCore}>\r\n' +
+    '        <span className={styles.scoreValue}>{display}</span>\r\n' +
+    '        <span className={styles.scoreMax}>/100</span>\r\n' +
+    '      </div>\r\n' +
+    '    </div>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    'export default function HealthCheckPage() {\r\n' +
+    '  const { t } = useI18n();\r\n' +
+    '  const [language, setLanguage] = useState<Language>("pinescript");\r\n' +
+    '  const [code, setCode] = useState("");\r\n' +
+    '  const [email, setEmail] = useState("");\r\n' +
+    '  const emailVerified = useSyncExternalStore(\r\n' +
+    '    subscribeToUrl,\r\n' +
+    '    () => new URLSearchParams(window.location.search).get("email") === "verified",\r\n' +
+    '    () => false,\r\n' +
+    '  );\r\n' +
+    '  const [verificationSent, setVerificationSent] = useState(false);\r\n' +
+    '  const [reverificationRequired, setReverificationRequired] = useState(false);\r\n' +
+    '  const [state, setState] = useState<ScanState>("idle");\r\n' +
+    '  const [result, setResult] = useState<HealthCheckResponse | null>(null);\r\n' +
+    '  const [error, setError] = useState("");\r\n' +
+    '  const [copied, setCopied] = useState(false);\r\n' +
+    '  const [verificationPending, setVerificationPending] = useState(false);\r\n' +
+    '  const operation = useRef(0);\r\n' +
+    '  const verificationBusy = useRef(false);\r\n' +
+    '  const copyTimer = useRef<number | null>(null);\r\n' +
+    '\r\n' +
+    '  useEffect(() => () => {\r\n' +
+    '    operation.current += 1;\r\n' +
+    '    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);\r\n' +
+    '  }, []);\r\n' +
+    '\r\n' +
+    '  const invalidateView = () => {\r\n' +
+    '    operation.current += 1;\r\n' +
+    '    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);\r\n' +
+    '    copyTimer.current = null;\r\n' +
+    '    setCopied(false);\r\n' +
+    '    setResult(null);\r\n' +
+    '    setError("");\r\n' +
+    '    setVerificationSent(false);\r\n' +
+    '    setState("idle");\r\n' +
+    '  };\r\n' +
+    '\r\n' +
+    '  const isReady = code.trim().length >= 10;\r\n' +
+    '  const scoreLabel = (score: number) => {\r\n' +
+    '    if (score >= 80) return t("health.excellent");\r\n' +
+    '    if (score >= 50) return t("health.average");\r\n' +
+    '    return t("health.review");\r\n' +
+    '  };\r\n' +
+    '\r\n' +
+    '  const pineBadge = useMemo(() => {\r\n' +
+    '    if (language === "pinescript") return "Pine Script static code scan";\r\n' +
+    '    if (language === "python") return "Python strategy scan";\r\n' +
+    '    if (language === "mql5") return "MQL5 Expert scan";\r\n' +
+    '    return "MQL4 Expert scan";\r\n' +
+    '  }, [language]);\r\n' +
+    '\r\n' +
+    '  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {\r\n' +
+    '    event.preventDefault();\r\n' +
+    '    if (!isReady || verificationBusy.current) return;\r\n' +
+    '    const requestId = ++operation.current;\r\n' +
+    '    const isCurrent = () => operation.current === requestId;\r\n' +
+    '    setState("scanning");\r\n' +
+    '    setError("");\r\n' +
+    '    setResult(null);\r\n' +
+    '    setCopied(false);\r\n' +
+    '    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);\r\n' +
+    '    copyTimer.current = null;\r\n' +
+    '\r\n' +
+    '    if (FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired)) {\r\n' +
+    '      // Email/session requests already received by the server are not cancelled\r\n' +
+    '      // by ignoring a late UI acknowledgement. Keep this transport single-flight.\r\n' +
+    '      verificationBusy.current = true;\r\n' +
+    '      setVerificationPending(true);\r\n' +
+    '      try {\r\n' +
+    '        await requestHealthEmailVerification(reverificationRequired ? "reverify" : "initial", email);\r\n' +
+    '        if (!isCurrent()) return;\r\n' +
+    '        setVerificationSent(true);\r\n' +
+    '        setState("idle");\r\n' +
+    '      } catch {\r\n' +
+    '        if (!isCurrent()) return;\r\n' +
+    '        setError(t("health.verificationUnavailable"));\r\n' +
+    '        setState("error");\r\n' +
+    '      } finally {\r\n' +
+    '        verificationBusy.current = false;\r\n' +
+    '        if (isCurrent()) setVerificationPending(false);\r\n' +
+    '      }\r\n' +
+    '      return;\r\n' +
+    '    }\r\n' +
+    '\r\n' +
+    '    try {\r\n' +
+    '      const resp = await fetch("/api/health-check", {\r\n' +
+    '        method: "POST",\r\n' +
+    '        headers: { "Content-Type": "application/json" },\r\n' +
+    '        body: JSON.stringify({ code, language }),\r\n' +
+    '      });\r\n' +
+    '      if (!isCurrent()) return;\r\n' +
+    '      if (!resp.ok) {\r\n' +
+    '        if (FREE_ELIGIBILITY_ENABLED && (resp.status === 401 || resp.status === 403)) {\r\n' +
+    '          setReverificationRequired(true);\r\n' +
+    '          setVerificationSent(false);\r\n' +
+    '          setError(t("health.reverificationRequired"));\r\n' +
+    '        } else {\r\n' +
+    '          setError(t(mapHealthFailureKey(resp.status)));\r\n' +
+    '        }\r\n' +
+    '        setState("error");\r\n' +
+    '        return;\r\n' +
+    '      }\r\n' +
+    '      const body = await resp.json();\r\n' +
+    '      if (!isCurrent()) return;\r\n' +
+    '      const data = parseHealthCheckResponse(body);\r\n' +
+    '      setResult(data);\r\n' +
+    '      setState("done");\r\n' +
+    '    } catch {\r\n' +
+    '      if (!isCurrent()) return;\r\n' +
+    '      setError(t(mapHealthFailureKey(null)));\r\n' +
+    '      setState("error");\r\n' +
+    '    }\r\n' +
+    '  };\r\n' +
+    '\r\n' +
+    '  const shareText = (score: number) => t("health.shareText", { score });\r\n' +
+    '  const shareUrl = (score: number) =>\r\n' +
+    '    `https://www.stratverity.com/health-check?'... 10470 more characters
+  
+      at TestContext.<anonymous> (file:///C:/Users/mathi/Documents/Codex/stratverity-publication-20261111/front/tests/health-response.test.mjs:89:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '"use client";\r\n\r\nimport { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";\r\nimport type { CSSProperties, FormEvent } from "react";\r\nimport Link from "next/link";\r\nimport { useI18n } from "../i18n/I18nProvider";\r\nimport styles from "./health-check.module.css";\r\nimport { mapHealthFailureKey } from "./health-failure";\r\nimport { parseHealthCheckResponse } from "./health-response";\r\nimport { requestHealthEmailVerification } from "./health-verification";\r\nimport type { HealthCheckResponse } from "./health-response";\r\n\r\nconst FREE_ELIGIBILITY_ENABLED =\r\n  process.env.NEXT_PUBLIC_FREE_ELIGIBILITY_ENABLED === "true";\r\n\r\ntype Language = "pinescript" | "python" | "mql4" | "mql5";\r\ntype ScanState = "idle" | "scanning" | "done" | "error";\r\n\r\nconst LANGUAGE_LABELS: Record<Language, string> = {\r\n  pinescript: "Pine Script (.pine)",\r\n  python: "Python (.py)",\r\n  mql4: "MQL4 (.mq4)",\r\n  mql5: "MQL5 (.mq5)",\r\n};\r\n\r\nconst subscribeToUrl = () => () => {};\r\n\r\nfunction scoreTone(score: number): "good" | "mid" | "bad" {\r\n  if (score >= 80) return "good";\r\n  if (score >= 50) return "mid";\r\n  return "bad";\r\n}\r\n\r\nfunction scoreColor(score: number): string {\r\n  if (score >= 80) return "#00FF9D";\r\n  if (score >= 50) return "#F5A524";\r\n  return "#FF4D6A";\r\n}\r\n\r\nfunction IconAlert({ className }: { className?: string }) {\r\n  return (\r\n    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">\r\n      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />\r\n      <path d="M12 9v4" />\r\n      <path d="M12 17h.01" />\r\n    </svg>\r\n  );\r\n}\r\n\r\nfunction IconX({ className }: { className?: string }) {\r\n  return (\r\n    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">\r\n      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />\r\n    </svg>\r\n  );\r\n}\r\n\r\nfunction IconWhatsApp({ className }: { className?: string }) {\r\n  return (\r\n    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">\r\n      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />\r\n    </svg>\r\n  );\r\n}\r\n\r\nfunction IconCopy({ className }: { className?: string }) {\r\n  return (\r\n    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">\r\n      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />\r\n      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />\r\n    </svg>\r\n  );\r\n}\r\n\r\nfunction IconDownload({ className }: { className?: string }) {\r\n  return (\r\n    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">\r\n      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />\r\n      <polyline points="7 10 12 15 17 10" />\r\n      <line x1="12" x2="12" y1="15" y2="3" />\r\n    </svg>\r\n  );\r\n}\r\n\r\nfunction ScoreGauge({ score }: { score: number }) {\r\n  const [display, setDisplay] = useState(score);\r\n  const color = scoreColor(score);\r\n  const tone = scoreTone(score);\r\n\r\n  useEffect(() => {\r\n    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;\r\n    if (reduced) return; // display reste à sa valeur initiale (score), pas d\'animation.\r\n    let frame = 0;\r\n    const start = performance.now();\r\n    const duration = 1100;\r\n    const tick = (now: number) => {\r\n      const p = Math.min(1, (now - start) / duration);\r\n      const eased = 1 - Math.pow(1 - p, 3);\r\n      setDisplay(Math.round(score * eased));\r\n      if (p < 1) frame = window.requestAnimationFrame(tick);\r\n    };\r\n    frame = window.requestAnimationFrame(tick);\r\n    return () => window.cancelAnimationFrame(frame);\r\n  }, [score]);\r\n\r\n  const gaugeStyle = {\r\n    ["--gauge-color" as string]: color,\r\n    ["--gauge-pct" as string]: `${display}%`,\r\n  } as CSSProperties;\r\n\r\n  return (\r\n    <div className={`${styles.gauge} ${styles[`gauge_${tone}`]}`} style={gaugeStyle} role="img" aria-label={`Score ${score}/100`}>\r\n      <div className={styles.gaugeRing} />\r\n      <div className={styles.gaugeCore}>\r\n        <span className={styles.scoreValue}>{display}</span>\r\n        <span className={styles.scoreMax}>/100</span>\r\n      </div>\r\n    </div>\r\n  );\r\n}\r\n\r\nexport default function HealthCheckPage() {\r\n  const { t } = useI18n();\r\n  const [language, setLanguage] = useState<Language>("pinescript");\r\n  const [code, setCode] = useState("");\r\n  const [email, setEmail] = useState("");\r\n  const emailVerified = useSyncExternalStore(\r\n    subscribeToUrl,\r\n    () => new URLSearchParams(window.location.search).get("email") === "verified",\r\n    () => false,\r\n  );\r\n  const [verificationSent, setVerificationSent] = useState(false);\r\n  const [reverificationRequired, setReverificationRequired] = useState(false);\r\n  const [state, setState] = useState<ScanState>("idle");\r\n  const [result, setResult] = useState<HealthCheckResponse | null>(null);\r\n  const [error, setError] = useState("");\r\n  const [copied, setCopied] = useState(false);\r\n  const [verificationPending, setVerificationPending] = useState(false);\r\n  const operation = useRef(0);\r\n  const verificationBusy = useRef(false);\r\n  const copyTimer = useRef<number | null>(null);\r\n\r\n  useEffect(() => () => {\r\n    operation.current += 1;\r\n    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);\r\n  }, []);\r\n\r\n  const invalidateView = () => {\r\n    operation.current += 1;\r\n    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);\r\n    copyTimer.current = null;\r\n    setCopied(false);\r\n    setResult(null);\r\n    setError("");\r\n    setVerificationSent(false);\r\n    setState("idle");\r\n  };\r\n\r\n  const isReady = code.trim().length >= 10;\r\n  const scoreLabel = (score: number) => {\r\n    if (score >= 80) return t("health.excellent");\r\n    if (score >= 50) return t("health.average");\r\n    return t("health.review");\r\n  };\r\n\r\n  const pineBadge = useMemo(() => {\r\n    if (language === "pinescript") return "Pine Script static code scan";\r\n    if (language === "python") return "Python strategy scan";\r\n    if (language === "mql5") return "MQL5 Expert scan";\r\n    return "MQL4 Expert scan";\r\n  }, [language]);\r\n\r\n  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {\r\n    event.preventDefault();\r\n    if (!isReady || verificationBusy.current) return;\r\n    const requestId = ++operation.current;\r\n    const isCurrent = () => operation.current === requestId;\r\n    setState("scanning");\r\n    setError("");\r\n    setResult(null);\r\n    setCopied(false);\r\n    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);\r\n    copyTimer.current = null;\r\n\r\n    if (FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired)) {\r\n      // Email/session requests already received by the server are not cancelled\r\n      // by ignoring a late UI acknowledgement. Keep this transport single-flight.\r\n      verificationBusy.current = true;\r\n      setVerificationPending(true);\r\n      try {\r\n        await requestHealthEmailVerification(reverificationRequired ? "reverify" : "initial", email);\r\n        if (!isCurrent()) return;\r\n        setVerificationSent(true);\r\n        setState("idle");\r\n      } catch {\r\n        if (!isCurrent()) return;\r\n        setError(t("health.verificationUnavailable"));\r\n        setState("error");\r\n      } finally {\r\n        verificationBusy.current = false;\r\n        if (isCurrent()) setVerificationPending(false);\r\n      }\r\n      return;\r\n    }\r\n\r\n    try {\r\n      const resp = await fetch("/api/health-check", {\r\n        method: "POST",\r\n        headers: { "Content-Type": "application/json" },\r\n        body: JSON.stringify({ code, language }),\r\n      });\r\n      if (!isCurrent()) return;\r\n      if (!resp.ok) {\r\n        if (FREE_ELIGIBILITY_ENABLED && (resp.status === 401 || resp.status === 403)) {\r\n          setReverificationRequired(true);\r\n          setVerificationSent(false);\r\n          setError(t("health.reverificationRequired"));\r\n        } else {\r\n          setError(t(mapHealthFailureKey(resp.status)));\r\n        }\r\n        setState("error");\r\n        return;\r\n      }\r\n      const body = await resp.json();\r\n      if (!isCurrent()) return;\r\n      const data = parseHealthCheckResponse(body);\r\n      setResult(data);\r\n      setState("done");\r\n    } catch {\r\n      if (!isCurrent()) return;\r\n      setError(t(mapHealthFailureKey(null)));\r\n      setState("error");\r\n    }\r\n  };\r\n\r\n  const shareText = (score: number) => t("health.shareText", { score });\r\n  const shareUrl = (score: number) =>\r\n    `https://www.stratverity.com/health-check?'... 10470 more characters,
+    expected: /const data = parseHealthCheckResponse\(await resp\.json\(\)\);\s*setResult\(data\);\s*setState\("done"\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+npm notice
+npm notice New major version of npm available! 11.16.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

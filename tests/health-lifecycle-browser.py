@@ -250,7 +250,8 @@ def run(args):
     proof = dict(schema='health-lifecycle-browser@1', pass_=False, fixture_only=True, authorization=False,
         real_provider=False, production_activated=False, submitted_code_executed=False, env_files_loaded=False,
         eligibility_fixture=True, lifecycle_fixture=True, os_ca_modified=False)
-    proof['mode'] = 'reverify-email' if args.reverify_email else ('expired-result' if args.expired_result else ('invalid-success' if args.invalid_success else 'lost-response'))
+    proof['mode'] = ('stale-response' if args.stale_response else 'reverify-email' if args.reverify_email
+        else 'expired-result' if args.expired_result else 'invalid-success' if args.invalid_success else 'lost-response')
     proof['fault_injected'] = bool(args.invalid_success)
     backend = None; vite = None; health_statuses = []; failures = []; blocked = []; inspected = []
     try:
@@ -324,6 +325,7 @@ def run(args):
                     browser_resources.callback(context.close)
                     dispatches = []; lost_response = []; injected_response = []; first_failure = []; page_errors = []
                     expired_response = []; email_denied_response = []; session_posts = []; email_requests = []
+                    held_reply = []  # Real Route/APIResponse objects in private process memory only.
                     def allowed(url, websocket=False):
                         parsed = urlsplit(url)
                         return parsed.netloc == urlsplit(site).netloc and parsed.scheme == ('wss' if websocket else 'https')
@@ -384,6 +386,16 @@ def run(args):
                                 assert json.loads(body) == {'detail':{'code':'HEALTH_NOT_ELIGIBLE'}}
                                 email_denied_response.append(hashlib.sha256(body).hexdigest())
                                 route.fulfill(response=result)
+                                return
+                            if len(dispatches) == 4 and args.stale_response:
+                                result = route.fetch(max_redirects=0, max_retries=0, timeout=30000)
+                                body = result.body()
+                                assert result.status == 200 and 'application/json' in result.headers.get('content-type', '')
+                                assert json.loads(body).get('score') == 100
+                                assert hashlib.sha256(body).hexdigest() == lost_response[0]
+                                held_reply.append((route, result))
+                                # Deliberately keep this exact successful reply pending until
+                                # the user edits the code. No status, body or header is forged.
                                 return
                         route.continue_()
                     context.route('**/*', guard)
@@ -457,6 +469,70 @@ def run(args):
                     expect(page.locator('p').filter(has_text='Crash-Test Express à 49€.')).to_have_count(0)
                     expect(page.get_by_role('link', name='Continue to a verifiable audit from €19 excl. tax')).to_have_attribute('href', '/configure')
                     page.screenshot(path=str(output/'cached-success.png'), full_page=True, mask=[page.locator('textarea')])
+                    if args.stale_response:
+                        edited_source = SOURCE+'# edited, not submitted\n'
+                        def expect_no_result():
+                            expect(page.get_by_role('img', name=re.compile(r'^Score '))).to_have_count(0)
+                            expect(page.get_by_role('heading', name='Share your score', exact=True)).to_have_count(0)
+                            expect(page.get_by_role('button', name='Download the card', exact=True)).to_have_count(0)
+                            expect(page.get_by_role('alert')).to_have_count(0)
+                        # First prove that an edit clears a score already displayed,
+                        # not merely the normal clear performed when submitting.
+                        page.locator('textarea').fill(edited_source)
+                        expect_no_result()
+                        assert len(dispatches) == 3
+                        page.locator('textarea').fill(SOURCE)
+                        proof['edit_hides_result'] = True
+                        proof['stage'] = 'HOLDING_REAL_CACHED_REPLY'
+                        with page.expect_request(lambda request: urlsplit(request.url).path == '/api/health-check'):
+                            submit.click()
+                        # The browser request event precedes the guard's completed
+                        # real route.fetch(). Pump Playwright without fabricating a
+                        # reply, swallowing route errors or editing before fetch ends.
+                        held_deadline = time.monotonic()+30
+                        while not held_reply and time.monotonic() < held_deadline:
+                            page.wait_for_timeout(25)
+                        assert len(dispatches) == 4 and len(held_reply) == 1
+                        page.locator('textarea').fill(edited_source)
+                        expect_no_result()
+                        route, actual_reply = held_reply[0]
+                        delivered_body_sha = hashlib.sha256(actual_reply.body()).hexdigest()
+                        assert delivered_body_sha == hashlib.sha256(cached_body).hexdigest()
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as late:
+                            route.fulfill(response=actual_reply)
+                        assert late.value.status == 200
+                        # Playwright's response event observes status/headers; the
+                        # requestfinished event additionally requires body completion.
+                        # The UI rejects this obsolete operation before reading JSON.
+                        # Do not require Chrome to consume its body, nor infer why a
+                        # completion event was absent in the earlier fixture run.
+                        # This is exact transport delivery, not proof of page body-read.
+                        page.wait_for_timeout(500)
+                        expect_no_result()
+                        assert len(dispatches) == 4
+                        proof.update(stale_response_ignored=True,
+                            stale_response_body_sha256=delivered_body_sha,
+                            obsolete_body_read_by_page_claimed=False,
+                            edited_code_not_submitted=True)
+                        page.screenshot(path=str(output/'stale-cleared.png'), full_page=True, mask=[page.locator('textarea')])
+                        inspected.append(command('inspect'))
+                        assert inspected[-1]['scans'] == 2 and inspected[-1]['grants'] == inspected[-1]['rows'] == 1
+                        page.locator('textarea').fill(SOURCE)
+                        proof['stage'] = 'CURRENT_EXPLICIT_CACHE_REQUEST'
+                        with page.expect_response(lambda result: urlsplit(result.url).path == '/api/health-check') as current:
+                            submit.click()
+                        assert current.value.status == 200 and current.value.body() == cached_body
+                        expect(page.get_by_role('img', name='Score 100/100', exact=True)).to_be_visible()
+                        expect(page.get_by_role('heading', name='Share your score', exact=True)).to_be_visible()
+                        expect(page.get_by_role('button', name='Download the card', exact=True)).to_be_visible()
+                        expect(page.get_by_role('alert')).to_have_count(0)
+                        page.screenshot(path=str(output/'current-recovered.png'), full_page=True, mask=[page.locator('textarea')])
+                        page.get_by_label('Source language').select_option('mql5')
+                        expect_no_result()
+                        page.wait_for_timeout(500)
+                        expect_no_result()
+                        assert len(dispatches) == 5
+                        proof['language_change_hides_result'] = True
                     if args.reverify_email:
                         proof['stage'] = 'EMAIL_PROOF_EXPIRED'
                         published = command('inspect'); inspected.append(published)
@@ -538,8 +614,11 @@ def run(args):
                         assert final['identity_and_retention_stable'] is True
                         assert final['retention_windows'] == published['retention_windows']
                         assert len(session_posts) == 1 and len(email_requests) == 2
-                    expected_statuses = [503, 200, 403, 200] if args.reverify_email else ([503, 200, 410] if args.expired_result else ([503, 200, 200] if args.invalid_success else [503, 200]))
-                    expected_dispatches = 5 if args.reverify_email else (4 if args.expired_result else 3)
+                    expected_statuses = ([503, 200, 200, 200] if args.stale_response else
+                        [503, 200, 403, 200] if args.reverify_email else
+                        [503, 200, 410] if args.expired_result else
+                        [503, 200, 200] if args.invalid_success else [503, 200])
+                    expected_dispatches = 5 if args.reverify_email or args.stale_response else (4 if args.expired_result else 3)
                     assert len(dispatches) == expected_dispatches and len(set(dispatches)) == 1 and health_statuses == expected_statuses and not page_errors
                     proof.update(pass_=True, stage='COMPLETE', health_browser_statuses=health_statuses, dispatches=expected_dispatches,
                         real_failure_response_sha256=first_failure[0],
@@ -588,6 +667,7 @@ if __name__ == '__main__':
     modes.add_argument('--invalid-success', action='store_true', help='Inject malformed transport JSON after real persisted success')
     modes.add_argument('--expired-result', action='store_true', help='Observe expiry in the trusted fixture, restore clock, then verify real HTTP410')
     modes.add_argument('--reverify-email', action='store_true', help='Advance email proof13h and reverify on the exact same session without new scan')
+    modes.add_argument('--stale-response', action='store_true', help='Hold a real cached reply until code edit, then recover with explicit unchanged-source submission')
     parser.add_argument('--chrome', type=Path, default=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe'))
     args = parser.parse_args()
     backend_fixture(args) if args.backend_fixture else run(args)

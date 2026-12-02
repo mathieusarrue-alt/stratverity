@@ -1,0 +1,14 @@
+
+> backtestproof-frontend@0.1.0 test
+> npm run typecheck && npm run build && node --test tests/rendered-html.test.mjs tests/audit-coverage.test.mjs tests/private-audit-client.test.mjs tests/private-audit-bridge.test.mjs tests/private-audit-flow.test.mjs tests/private-audit-ui.test.mjs tests/example-charts.test.mjs tests/worker-security.test.mjs tests/health-failure.test.mjs tests/health-response.test.mjs tests/health-cta.test.mjs tests/health-reverification.test.mjs tests/health-response-identity.test.mjs
+
+
+> backtestproof-frontend@0.1.0 typecheck
+> tsc --noEmit --incremental false && tsc --noEmit --incremental false -p tsconfig.worker.json
+
+app/health-check/page.tsx(247,7): error TS2322: Type 'number' is not assignable to type 'Timeout'.
+npm notice
+npm notice New major version of npm available! 11.16.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

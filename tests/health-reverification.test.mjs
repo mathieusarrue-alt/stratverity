@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import ts from 'typescript';
 import {requestHealthEmailVerification} from '../app/health-check/health-verification.ts';
 import {mapHealthFailureKey} from '../app/health-check/health-failure.ts';
 import {parseHealthCheckResponse} from '../app/health-check/health-response.ts';
 import {messages} from '../app/i18n/messages.ts';
 
-const require=createRequire(import.meta.url);
+import {pageHarness} from './health-page-harness.mjs';
 const EMAIL='fixture@example.invalid';
 const valid=()=>({score:100,verdict:'Excellent',warnings:[],details:{malware:'CLEAN',static_checks:'basic'},cta:'fixture'});
 const hostile=status=>({status,ok:status>=200&&status<300,
@@ -67,36 +65,6 @@ test('missing or malformed modes and empty email refuse before any request witho
       {message:'Health verification unavailable'});
   }
 });
-
-// Render the actual component with deterministic hooks. No native browser/auth
-// claim: transport and UI wiring only; signed proofs are qualified separately.
-function pageHarness(send,{locale='en',verified=true}={}){
-  const original={fetch:global.fetch,window:global.window};
-  global.fetch=send;global.window={location:{search:verified?'?email=verified':''}};
-  const states=[];let cursor=0,tree;
-  const react={useState(value){const index=cursor++;if(!(index in states))states[index]=value;
-    return[states[index],next=>{states[index]=next;}];},useEffect(){},useMemo:fn=>fn(),
-    useSyncExternalStore:(_subscribe,snapshot)=>snapshot()};
-  const translate=key=>messages[locale][key]??messages.en[key]??messages.fr[key]??key;
-  const source=readFileSync(new URL('../app/health-check/page.tsx',import.meta.url),'utf8')
-    .replace('process.env.NEXT_PUBLIC_FREE_ELIGIBILITY_ENABLED === "true"','true');
-  const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,
-    target:ts.ScriptTarget.ES2022}}).outputText;
-  const module={exports:{}};
-  const mocks={'react':react,'next/link':{default:'a'},'../i18n/I18nProvider':{useI18n:()=>({locale,t:translate})},
-    './health-failure':{mapHealthFailureKey},'./health-response':{parseHealthCheckResponse},
-    './health-verification':{requestHealthEmailVerification}};
-  new Function('require','module','exports',output)(name=>name.endsWith('.module.css')?{default:{}}:mocks[name]??require(name),module,module.exports);
-  const all=node=>node==null||typeof node==='boolean'?[]:Array.isArray(node)?node.flatMap(all)
-    :[node,...(node?.props?.children!==undefined?all(node.props.children):[])];
-  const render=()=>{cursor=0;tree=module.exports.default();};render();
-  const find=type=>all(tree).find(node=>node?.type===type);
-  return{render,find,all:()=>all(tree),t:translate,text:()=>all(tree).filter(x=>typeof x==='string').join(' '),
-    code(value='def fixture(): return 7'){find('textarea').props.onChange({target:{value}});render();},
-    email(value=EMAIL){all(tree).find(node=>node?.props?.id==='health-email').props.onChange({target:{value}});render();},
-    async submit(){await find('form').props.onSubmit({preventDefault(){}});render();},
-    close(){global.fetch=original.fetch;global.window=original.window;}};
-}
 
 test('401/403 override the URL hint with neutral manual verification, clear the old score and never auto-request',async()=>{
   for(const status of [401,403]){

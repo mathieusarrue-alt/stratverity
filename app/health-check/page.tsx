@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import Link from "next/link";
 import { useI18n } from "../i18n/I18nProvider";
@@ -135,6 +135,26 @@ export default function HealthCheckPage() {
   const [result, setResult] = useState<HealthCheckResponse | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(false);
+  const operation = useRef(0);
+  const verificationBusy = useRef(false);
+  const copyTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    operation.current += 1;
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+  }, []);
+
+  const invalidateView = () => {
+    operation.current += 1;
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = null;
+    setCopied(false);
+    setResult(null);
+    setError("");
+    setVerificationSent(false);
+    setState("idle");
+  };
 
   const isReady = code.trim().length >= 10;
   const scoreLabel = (score: number) => {
@@ -150,25 +170,35 @@ export default function HealthCheckPage() {
     return "MQL4 Expert scan";
   }, [language]);
 
-  const requestEmailVerification = async () => {
-    await requestHealthEmailVerification(reverificationRequired ? "reverify" : "initial", email);
-    setVerificationSent(true);
-    setState("idle");
-  };
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!isReady) return;
+    if (!isReady || verificationBusy.current) return;
+    const requestId = ++operation.current;
+    const isCurrent = () => operation.current === requestId;
     setState("scanning");
     setError("");
     setResult(null);
+    setCopied(false);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = null;
 
     if (FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired)) {
+      // Email/session requests already received by the server are not cancelled
+      // by ignoring a late UI acknowledgement. Keep this transport single-flight.
+      verificationBusy.current = true;
+      setVerificationPending(true);
       try {
-        await requestEmailVerification();
+        await requestHealthEmailVerification(reverificationRequired ? "reverify" : "initial", email);
+        if (!isCurrent()) return;
+        setVerificationSent(true);
+        setState("idle");
       } catch {
+        if (!isCurrent()) return;
         setError(t("health.verificationUnavailable"));
         setState("error");
+      } finally {
+        verificationBusy.current = false;
+        if (isCurrent()) setVerificationPending(false);
       }
       return;
     }
@@ -179,6 +209,7 @@ export default function HealthCheckPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code, language }),
       });
+      if (!isCurrent()) return;
       if (!resp.ok) {
         if (FREE_ELIGIBILITY_ENABLED && (resp.status === 401 || resp.status === 403)) {
           setReverificationRequired(true);
@@ -190,10 +221,13 @@ export default function HealthCheckPage() {
         setState("error");
         return;
       }
-      const data = parseHealthCheckResponse(await resp.json());
+      const body = await resp.json();
+      if (!isCurrent()) return;
+      const data = parseHealthCheckResponse(body);
       setResult(data);
       setState("done");
     } catch {
+      if (!isCurrent()) return;
       setError(t(mapHealthFailureKey(null)));
       setState("error");
     }
@@ -204,10 +238,16 @@ export default function HealthCheckPage() {
     `https://www.stratverity.com/health-check?score=${score}`;
 
   const copyLink = async (score: number) => {
+    const requestId = operation.current;
     try {
       await navigator.clipboard.writeText(shareUrl(score));
+      if (operation.current !== requestId) return;
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => {
+        if (operation.current === requestId) setCopied(false);
+        copyTimer.current = null;
+      }, 2000);
     } catch {
       /* clipboard blocked */
     }
@@ -266,7 +306,12 @@ export default function HealthCheckPage() {
             id="health-email"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              if (verificationBusy.current) return;
+              invalidateView();
+              setEmail(event.target.value);
+            }}
+            disabled={verificationPending}
             placeholder={t("health.emailPlaceholder")}
             required
           />
@@ -283,7 +328,12 @@ export default function HealthCheckPage() {
         <div className={styles.toolbar}>
           <select
             value={language}
-            onChange={(event) => setLanguage(event.target.value as Language)}
+            onChange={(event) => {
+              if (verificationBusy.current) return;
+              invalidateView();
+              setLanguage(event.target.value as Language);
+            }}
+            disabled={verificationPending}
             className={styles.select}
             aria-label="Source language"
           >
@@ -297,6 +347,7 @@ export default function HealthCheckPage() {
             type="submit"
             disabled={
               !isReady ||
+              verificationPending ||
               state === "scanning" ||
               (FREE_ELIGIBILITY_ENABLED && (!emailVerified || reverificationRequired) && !email)
             }
@@ -311,7 +362,12 @@ export default function HealthCheckPage() {
         </div>
         <textarea
           value={code}
-          onChange={(event) => setCode(event.target.value)}
+          onChange={(event) => {
+            if (verificationBusy.current) return;
+            invalidateView();
+            setCode(event.target.value);
+          }}
+          disabled={verificationPending}
           placeholder={t("health.placeholder", { language: LANGUAGE_LABELS[language] })}
           className={styles.editor}
           rows={16}
